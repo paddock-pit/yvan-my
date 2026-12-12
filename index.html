@@ -110,6 +110,91 @@ body.mode-b .pc-cat{background:none;color:var(--pri);border:1px solid var(--line
 #gate-login{font-size:11px;letter-spacing:.2em;color:#ccc;text-decoration:none}
 footer.ft-in{text-align:center;padding:26px 0 0;font:500 10.5px/1 'IBM Plex Mono',monospace;letter-spacing:.3em;color:var(--muted)}
 @media(max-width:980px){#home-grid{grid-template-columns:minmax(0,1fr)}#gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ── 글쓰기 화면 (러브로그식: 홈이 흐리게 비치는 어두운 화면) ── */
+body.wr-open{overflow:hidden}
+.wr{--ac:#e0475b;position:fixed;inset:0;z-index:420;overflow-y:auto;background:rgba(18,18,20,.78);backdrop-filter:blur(16px) saturate(.8);-webkit-backdrop-filter:blur(16px) saturate(.8);color:#e9e7e4;font-family:'Pretendard Variable',Pretendard,sans-serif;animation:wrIn .2s ease}
+@keyframes wrIn{from{opacity:0}to{opacity:1}}
+.wr-x{position:fixed;top:18px;right:22px;z-index:2;width:40px;height:40px;border:0;background:none;color:#ddd;font-size:20px;cursor:pointer}.wr-x:hover{color:#fff}
+.wr-in{max-width:1100px;margin:0 auto;padding:40px 32px 140px}
+.wr-tabs{display:flex;gap:26px;border-bottom:1px solid rgba(255,255,255,.18);margin-bottom:36px}
+.wr-tabs button{position:relative;padding:0 2px 12px;border:0;background:none;color:#9a9690;font:700 14px 'Pretendard Variable',sans-serif;letter-spacing:.12em;cursor:pointer}
+.wr-tabs button.on{color:#fff}.wr-tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--ac)}
+.wr-title{width:100%;padding:0 0 16px;border:0;border-bottom:1px solid rgba(255,255,255,.22);outline:0;background:transparent;color:#fff;font:800 42px/1.25 'Pretendard Variable',sans-serif}
+.wr-sub{width:100%;padding:16px 0 14px;border:0;border-bottom:1px solid rgba(255,255,255,.12);outline:0;background:transparent;color:#d6d3cf;font:500 16px 'Pretendard Variable',sans-serif}
+.wr-title::placeholder,.wr-sub::placeholder{color:rgba(255,255,255,.42)}
+.wr-metarow{display:flex;align-items:center;gap:12px;margin:18px 0 12px}
+.wr-meta{font-size:14px;color:#a9a5a0}.wr-meta b{color:#fff}
+.wr-pubw{position:relative;margin-left:auto}
+.wr-pub{height:38px;padding:0 16px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.25);color:#fff;font:600 13px 'Pretendard Variable',sans-serif;cursor:pointer}.wr-pub:hover{border-color:var(--ac)}
+.wr-pop{position:absolute;right:0;top:46px;z-index:3;width:270px;padding:14px;background:#1c1c1f;border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}
+.wr-pop[hidden]{display:none}
+.wr-pf{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#9a9690;font-weight:600}
+.wr select,.wr-grow input{height:40px;padding:0 12px;border:1px solid rgba(255,255,255,.3);background:#141416;color:#fff;font:500 14px 'Pretendard Variable',sans-serif}
+.wr-tg{display:flex}.wr-tg input{position:absolute;opacity:0}
+.wr-tg span{flex:1;display:flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;border:1px solid rgba(255,255,255,.2);font-size:13px;font-weight:600;color:#cfcbc6;cursor:pointer}
+.wr-tg span::before{content:"";width:14px;height:14px;border:1.5px solid rgba(255,255,255,.5)}
+.wr-tg input:checked+span{border-color:var(--ac);color:#fff}.wr-tg input:checked+span::before{background:var(--ac);border-color:var(--ac)}
+.wr-tg input:focus-visible+span{outline:2px solid var(--ac)}
+.wr-bar{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:8px 10px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);margin-bottom:22px}
+.wr-bar i{width:1px;height:20px;margin:0 8px;background:rgba(255,255,255,.25)}
+.wr-bar button,.wr-bar label{min-width:38px;height:38px;padding:0 8px;border:0;background:none;color:#eee;font:700 16px 'Pretendard Variable',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;position:relative}
+.wr-bar button:hover,.wr-bar label:hover{background:rgba(255,255,255,.1)}
+.wr-color input{position:absolute;inset:0;opacity:0;cursor:pointer}.wr-color span{border-bottom:3px solid var(--ac);line-height:1}.wr-color.hl span{color:#fff176;border:0}
+.wr-body{min-height:46vh;outline:0;font-size:17px;line-height:1.95;color:#ecebe8;word-break:keep-all}
+.wr-body.empty::before{content:attr(data-ph);color:rgba(255,255,255,.42);pointer-events:none;position:absolute}
+.wr-body h2{font-size:24px;margin:1.3em 0 .4em;color:#fff}.wr-body blockquote{margin:1.2em 0;padding:2px 0 2px 18px;border-left:3px solid var(--ac);color:#bdb9b4}
+.wr-body img{display:block;max-width:100%;height:auto;margin:14px auto}.wr-body hr{border:0;border-top:1px dashed rgba(255,255,255,.3);margin:2em 0}.wr-body a{color:var(--ac)}
+.wr-h{display:flex;align-items:center;gap:14px;margin:0 0 16px;font-size:15px;color:#fff}.wr-h::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.2)}
+.wr-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:210px;padding:24px;border:2px dashed var(--ac);background:rgba(0,0,0,.25);text-align:center;cursor:pointer;transition:background .15s}
+.wr-drop:hover,.wr-drop.over{background:rgba(255,255,255,.06)}
+.wr-drop b{font-size:17px;color:#fff}.wr-drop span{max-width:520px;font-size:13px;line-height:1.6;color:#b5b1ab}.wr-drop em{font-style:normal;font-weight:700;color:var(--ac)}
+.wr-grow{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px dashed rgba(255,255,255,.18)}
+.wr-grow>span{width:48px;flex:none;font-size:12px;font-weight:700;color:#9a9690}.wr-grow input{flex:1}
+.wr-foot{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(1036px,calc(100% - 40px));display:flex;align-items:center;gap:10px;padding:10px 10px 10px 18px;background:rgba(20,20,22,.92);border:1px solid rgba(255,255,255,.22);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.wr-state{margin-right:auto;font-size:13px;color:#9a9690}
+.wr-cancel{height:44px;padding:0 18px;border:0;background:none;color:#ddd;font:600 14px 'Pretendard Variable',sans-serif;cursor:pointer}.wr-cancel:hover{color:#fff}
+.wr-go{height:44px;min-width:110px;padding:0 24px;border:1.5px solid var(--ac);background:transparent;color:var(--ac);font:800 15px 'Pretendard Variable',sans-serif;letter-spacing:.08em;cursor:pointer;transition:.15s}
+.wr-go:hover{background:var(--ac);color:#fff}.wr-go:disabled{opacity:.5}
+.pv-sub{margin:-6px 0 18px;opacity:.7;font-size:15px}
+@media(max-width:640px){.wr-in{padding:28px 18px 150px}.wr-title{font-size:28px}.wr-metarow{flex-wrap:wrap}}
+
+/* ── 꾸미기 (오른쪽 패널, 탭) ── */
+.ll-modal.ll-drawer{padding:0;justify-content:flex-end;align-items:stretch;background:rgba(0,0,0,.35)}
+.ll-drawer .ll-sheet{width:min(520px,100%);border-radius:0;display:flex;flex-direction:column;padding:0;background:#fbfaf8;animation:dcIn .22s ease;max-height:100vh}
+@keyframes dcIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.dc-head{display:flex;align-items:baseline;gap:10px;padding:22px 24px 6px}.dc-head h2{margin:0;font-size:20px}
+.dc-mode{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:#9a948b;text-transform:uppercase}
+.dc-tabs{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid #e7e3dc}
+.dc-tabs button{height:40px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;font:600 14px 'Pretendard Variable',sans-serif;color:#8a847b;cursor:pointer}
+.dc-tabs button.on{color:#111;border-bottom-color:#111}
+#dc-body{flex:1;overflow-y:auto;padding:18px 24px}
+.ll-drawer .ll-act{padding:14px 24px;border-top:1px solid #e7e3dc;background:#fff}
+.dc-tip{margin:0 0 14px;font-size:13px;color:#8a847b;line-height:1.6}
+.dc-add{width:100%;height:48px;border:1.5px dashed #cfc8bd;border-radius:12px;background:transparent;font:600 14px 'Pretendard Variable',sans-serif;color:#666;cursor:pointer}.dc-add:hover{border-color:#111;color:#111}
+.dc-code{width:100%;box-sizing:border-box;min-height:220px;padding:14px;border:0;border-radius:10px;background:#16161a;color:#d9e6dd;font:12.5px/1.6 'IBM Plex Mono',monospace;resize:vertical;tab-size:2}
+.dc-code.tall{min-height:62vh}
+.dc-w{margin-bottom:10px;border:1px solid #e7e3dc;border-radius:12px;background:#fff;overflow:hidden}
+.dc-w summary{padding:14px 16px;font-weight:600;font-size:14px;cursor:pointer}.dc-w[open] summary{border-bottom:1px solid #eee}.dc-w .dc-code{border-radius:0}
+.dc-banner{border-radius:12px;border-color:#e7e3dc}
+.dc-item input{font-size:14px!important;padding:8px 10px!important}.dc-item img,.dc-noimg{width:96px!important;height:40px!important}
+
+/* ── 러브로그 기본 헤더 · 배경 ── */
+#bgphoto{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;display:none}
+#bgphoto::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--dim,.34))}
+#bg-html{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.head{position:relative;border:1px solid var(--line);overflow:hidden;min-height:var(--headH,380px);display:flex;align-items:flex-end;margin:0 auto 4px;background:linear-gradient(170deg,var(--card),var(--bg))}
+.head[hidden]{display:none!important}
+.head .bgimg{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity 1.2s}
+.head .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08) 30%,rgba(0,0,0,.78))}
+.head .hly{position:absolute;inset:0;pointer-events:none;z-index:2;display:none}
+.head .in{position:relative;padding:26px 28px 20px;width:100%}
+.head .over{font:9px 'IBM Plex Mono',monospace;letter-spacing:.4em;color:var(--muted)}
+.head h1{font:600 clamp(21px,4vw,29px)/1.4 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--ink)}
+.head .sub{font-size:12px;color:var(--body);margin-top:2px}
+.head .dday{position:absolute;right:24px;bottom:18px;text-align:right}
+body[data-view=import] .head{display:none!important}
+@media(max-width:640px){.head{min-height:min(var(--headH,210px),210px)}}
 </style>
 <style id="user-css"></style>
 <style id="widget-css"></style>
@@ -170,9 +255,11 @@ footer.ft-in{text-align:center;padding:26px 0 0;font:500 10.5px/1 'IBM Plex Mono
     <a id="gate-login" href="#">LOGIN</a>
   </div>
 </div>
+<div id="bgphoto"></div><div id="bg-html"></div>
 <div id="view-page" class="wrap">
   <div class="topbar"><a id="tb-home">LOVE LAP</a><span>·</span><span id="tb-handle"></span><a id="tb-login">LOGIN</a></div>
   <div id="band-above" class="band-slot"></div>
+  <div class="head" id="ll-head" hidden><div class="bgimg" id="pg-hero"></div><div class="bgimg" id="pg-hero2" style="opacity:0"></div><div class="shade"></div><div class="hly"></div><div class="in"><p class="over" id="pg-over"></p><h1 id="pg-name"></h1><p class="sub" id="pg-sub"></p></div><div class="dday" id="pg-dday-main"></div></div>
   <div id="catbar"></div>
   <div id="home-grid"><div id="hcol-l" class="hcol"></div><div id="hcol-c" class="hcol"></div><div id="hcol-r" class="hcol"></div></div>
   <div id="board" class="cols"><main></main></div>

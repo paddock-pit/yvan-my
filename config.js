@@ -10,10 +10,12 @@ window.LL_CONFIG = {
   },
   // 도메인 → 홈 이름
   homes: {
-    "yvan.my": "yvanstadel",
-    "www.yvan.my": "yvanstadel",
-    "hanya.me": "sinomiyahanya",
-    "demonricci.me": "demonricci"
+    "yvan.love": "yvanstadel",
+    "www.yvan.love": "yvanstadel",
+    "hanya.me": "hanya",
+    "www.hanya.me": "hanya",
+    "demonricci.me": "demon",
+    "www.demonricci.me": "demon"
   },
   // 위에 없는 주소로 열었을 때 보여줄 홈 (주소 뒤에 ?h=홈이름 을 붙이면 그 홈이 열려요)
   defaultHandle: "yvanstadel"
