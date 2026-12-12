@@ -137,7 +137,7 @@ function widget(w, i){
     if (w.wbg) el.style.setProperty('--wbg', w.wbg);
     el.innerHTML = (w.label ? '<p class="label">' + esc(w.label) + '</p>' : '') + '<div class="bn-list">' +
       (w.items || []).map(it => it.h
-        ? '<a class="bn-h' + (it.img ? '' : ' noimg') + '" href="' + esc(it.url || '#') + '" target="_blank" rel="noopener" title="@' + esc(it.h) + '">' + (it.img ? '<img src="' + esc(it.img) + '" alt="" draggable="false">' : '') + '<span class="bn-cap"><b>' + esc(it.name || it.h) + '</b><i>@' + esc(it.h) + '</i></span></a>'
+        ? '<a class="bn-h' + (it.img ? '' : ' noimg') + '" href="' + esc(it.url || '#') + '" target="_blank" rel="noopener" title="' + esc(it.name || it.h) + '">' + (it.img ? '<img src="' + esc(it.img) + '" alt="" draggable="false">' : '') + '<span class="bn-cap"><b>' + esc(it.name || it.h) + '</b>' + (it.h && it.h !== 'link' ? '<i>@' + esc(it.h) + '</i>' : '') + '</span></a>'
         : '<a' + (it.url ? ' href="' + esc(it.url) + '" target="_blank" rel="noopener"' : '') + '><img src="' + esc(it.img) + '" alt="" draggable="false"></a>').join('') + '</div>';
     el.querySelectorAll('img').forEach(im => im.onerror = () => im.parentNode.classList.add('noimg'));
   } else if (w.t === 'bgm'){
@@ -171,6 +171,14 @@ function renderMode(){
     else $('#hcol-' + (w.col === 'l' ? 'l' : w.col === 'c' ? 'c' : 'r')).appendChild(el);
   });
   $('#widget-css').textContent = wcss.join('\n');
+  // 배너 위젯이 여러 개면 한 칸 안에 위아래로 쌓아요 (CSS가 같은 자리에 겹쳐 놓는 경우 대비)
+  const bns = [...document.querySelectorAll('#home-grid .sw-banner')];
+  if (bns.length > 1){
+    const area = getComputedStyle(bns[0]).gridArea;
+    const stack = document.createElement('div'); stack.className = 'bn-stack';
+    if (area && area !== 'auto' && !/^auto/.test(area)) stack.style.gridArea = area;
+    bns[0].before(stack); bns.forEach(b => stack.appendChild(b));
+  }
   const ft = document.createElement('footer'); ft.className = 'ft-in'; ft.textContent = 'LOVE LAP'; $('#band-foot').appendChild(ft);
   const sw = $('#dual-sw');
   if (O){
@@ -349,19 +357,65 @@ function confirmBox(msg){
   });
 }
 
-/* 꾸미기: 모드별 CSS와 위젯 HTML을 바로 고쳐요 */
+/* 꾸미기: 모드별 CSS, 위젯 HTML, 배너 위젯을 바로 고쳐요 */
 function openDeco(){
   const M = D.modes[mode];
-  const ws = (M.side || []).map((w, i) => ({ w, i })).filter(x => x.w.t === 'html');
-  const m = modal('<h2>꾸미기 · ' + esc(M.name || mode.toUpperCase()) + ' 모드</h2>' +
-    '<label class="ll-f">게시판 (쉼표로 나눠서 적으면 그 순서대로 메뉴에 나와요)<input id="dc-cats" value="' + esc(D.cats.join(', ')) + '"></label>' +
-    '<label class="ll-f">홈 CSS<textarea id="dc-css" spellcheck="false">' + esc(M.css || '') + '</textarea></label>' +
-    ws.map(x => '<label class="ll-f">위젯 · ' + esc(x.w.note || x.w.id) + '<textarea data-wi="' + x.i + '" spellcheck="false">' + esc(x.w.html) + '</textarea></label>').join('') +
+  const side = JSON.parse(JSON.stringify(M.side || []));   // 저장 전까지는 복사본을 고쳐요
+  const m = modal('<h2>꾸미기 · ' + esc(M.name || mode.toUpperCase()) + ' 모드</h2><div id="dc-body"></div>' +
     '<div class="ll-act"><button type="button" class="ll-cancel">닫기</button><button type="button" class="ll-save">저장</button></div>');
+  const body = $('#dc-body', m);
+  const bannerBox = (w, i) => '<div class="dc-banner" data-bi="' + i + '"><div class="dc-bhead"><label class="ll-f">배너 위젯 이름<input data-blabel value="' + esc(w.label || '') + '"></label>' +
+    '<label class="ll-f">위치<select data-bcol><option value="l"' + (w.col === 'l' ? ' selected' : '') + '>왼쪽</option><option value="c"' + (w.col === 'c' ? ' selected' : '') + '>가운데</option><option value="r"' + (w.col !== 'l' && w.col !== 'c' ? ' selected' : '') + '>오른쪽</option></select></label>' +
+    '<button type="button" class="dc-x" data-bdel aria-label="배너 위젯 지우기">위젯 지우기</button></div>' +
+    '<div class="dc-items">' + (w.items || []).map((it, j) => '<div class="dc-item" data-ii="' + j + '">' +
+      (it.img ? '<img src="' + esc(it.img) + '" alt="">' : '<span class="dc-noimg">' + esc(it.name || it.h || '글자 배너') + '</span>') +
+      '<input data-iurl placeholder="눌렀을 때 갈 주소 (없으면 비워두기)" value="' + esc(it.url || '') + '">' +
+      (it.img ? '' : '<input data-iname placeholder="보일 이름" value="' + esc(it.name || it.h || '') + '">') +
+      '<button type="button" class="dc-x" data-idel aria-label="배너 지우기">✕</button></div>').join('') + '</div>' +
+    '<div class="dc-adds"><label class="own-btn">＋ 배너 이미지<input type="file" accept="image/*" multiple hidden data-iadd></label><button type="button" class="own-btn" data-itext>＋ 글자 배너</button></div></div>';
+  const draw = () => {
+    const ws = side.map((w, i) => ({ w, i }));
+    body.innerHTML =
+      '<label class="ll-f">게시판 (쉼표로 나눠서 적으면 그 순서대로 메뉴에 나와요)<input id="dc-cats" value="' + esc(D.cats.join(', ')) + '"></label>' +
+      '<h3 class="dc-h">배너</h3>' + ws.filter(x => x.w.t === 'banner').map(x => bannerBox(x.w, x.i)).join('') +
+      '<button type="button" class="own-btn" id="dc-newbanner">＋ 새 배너 위젯 만들기</button>' +
+      '<h3 class="dc-h">CSS · 위젯</h3><label class="ll-f">홈 CSS<textarea id="dc-css" spellcheck="false">' + esc(cssDraft) + '</textarea></label>' +
+      ws.filter(x => x.w.t === 'html').map(x => '<label class="ll-f">위젯 · ' + esc(x.w.note || x.w.id) + '<textarea data-wi="' + x.i + '" spellcheck="false">' + esc(x.w.html) + '</textarea></label>').join('');
+  };
+  let cssDraft = M.css || '';
+  const sync = () => {   // 입력한 값을 복사본에 담아요
+    const c = $('#dc-css', m); if (c) cssDraft = c.value;
+    m.querySelectorAll('textarea[data-wi]').forEach(t => { side[+t.dataset.wi].html = t.value; });
+    m.querySelectorAll('.dc-banner').forEach(b => {
+      const w = side[+b.dataset.bi];
+      w.label = $('[data-blabel]', b).value; w.col = $('[data-bcol]', b).value;
+      b.querySelectorAll('.dc-item').forEach(r => {
+        const it = w.items[+r.dataset.ii]; it.url = $('[data-iurl]', r).value.trim();
+        const n = $('[data-iname]', r); if (n){ it.name = n.value; if (!it.h) it.h = ''; }
+      });
+    });
+  };
+  draw();
+  body.addEventListener('click', e => {
+    const t = e.target;
+    if (t.id === 'dc-newbanner'){ sync(); side.push({ t: 'banner', col: 'l', label: 'BANNERS', items: [] }); draw(); return; }
+    const b = t.closest('.dc-banner'); if (!b) return;
+    const w = side[+b.dataset.bi];
+    if (t.matches('[data-bdel]')){ sync(); side.splice(+b.dataset.bi, 1); draw(); return; }
+    if (t.matches('[data-idel]')){ sync(); w.items.splice(+t.closest('.dc-item').dataset.ii, 1); draw(); return; }
+    if (t.matches('[data-itext]')){ sync(); w.items = w.items || []; w.items.push({ h: 'link', name: '새 배너', url: '' }); draw(); return; }
+  });
+  body.addEventListener('change', async e => {
+    if (!e.target.matches('[data-iadd]')) return;
+    const b = e.target.closest('.dc-banner'), w = side[+b.dataset.bi], files = [...e.target.files];
+    sync(); toast('배너 올리는 중… (' + files.length + '장)');
+    for (const f of files){ const url = await uploadImage(f); (w.items = w.items || []).push({ img: url, url: '' }); }
+    draw();
+  });
   $('.ll-cancel', m).onclick = () => m.remove();
   $('.ll-save', m).onclick = async () => {
-    M.css = $('#dc-css', m).value;
-    m.querySelectorAll('textarea[data-wi]').forEach(t => { M.side[+t.dataset.wi].html = t.value; });
+    sync();
+    M.css = cssDraft; M.side = side;
     const cats = $('#dc-cats', m).value.split(',').map(x => x.trim()).filter(Boolean);
     if (cats.length) D.cats = cats;
     await updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode]: M, cats: D.cats });
