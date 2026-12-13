@@ -87,25 +87,46 @@ async function lockedBody(id){
 }
 
 /* ───────── 화면 그리기 ───────── */
-function ytId(u){ const m = String(u || '').match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/); return m ? m[1] : ''; }
+function ytId(u){ const m = String(u || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/); return m ? m[1] : ''; }
+// 음악: 홈을 열 때 유튜브 플레이어를 미리 숨겨서 띄워두고, 첫 터치 순간 바로 재생해요
+let ytPre = null, ytPreId = '', ytLoaded = false;
+function preloadBgm(){
+  const id = ytId(bgmUrl); if (!id || (ytPre && ytPreId === id)) return;
+  if (ytPre) ytPre.remove();
+  ytLoaded = false; ytPreId = id;
+  ytPre = document.createElement('iframe'); ytPre.className = 'bgm-yt'; ytPre.allow = 'autoplay; encrypted-media';
+  ytPre.onload = () => { ytLoaded = true; };
+  ytPre.src = 'https://www.youtube.com/embed/' + id + '?enablejsapi=1&loop=1&playlist=' + id + '&playsinline=1&controls=0&origin=' + encodeURIComponent(location.origin);
+  document.body.appendChild(ytPre);
+}
+function ytCmd(f){ try{ ytPre && ytPre.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: [] }), '*'); }catch(e){} }
+function bgmStop(){ if (yt) ytCmd('pauseVideo'); yt = null; document.querySelectorAll('.bgm-btn').forEach(b => b.textContent = '▶'); }
 function bgmToggle(btn, url){
-  if (yt){ yt.remove(); yt = null; bgmStopped = true; document.querySelectorAll('.bgm-btn').forEach(b => b.textContent = '▶'); return; }
+  if (yt){ bgmStop(); bgmStopped = true; return; }
   bgmStopped = false;
   const id = ytId(url); if (!id) return;
-  yt = document.createElement('iframe'); yt.className = 'bgm-yt'; yt.allow = 'autoplay';
-  yt.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&loop=1&playlist=' + id;
-  document.body.appendChild(yt); btn.textContent = '❚❚';
+  if (ytPre && ytPreId === id && ytLoaded){ ytCmd('unMute'); ytCmd('playVideo'); }
+  else {   // 아직 준비가 안 됐으면 자동재생으로 새로 띄워요
+    if (ytPre) ytPre.remove();
+    ytPreId = id; ytLoaded = false;
+    ytPre = document.createElement('iframe'); ytPre.className = 'bgm-yt'; ytPre.allow = 'autoplay; encrypted-media';
+    ytPre.onload = () => { ytLoaded = true; };
+    ytPre.src = 'https://www.youtube.com/embed/' + id + '?enablejsapi=1&autoplay=1&loop=1&playlist=' + id + '&playsinline=1&controls=0&origin=' + encodeURIComponent(location.origin);
+    document.body.appendChild(ytPre);
+  }
+  yt = true; document.querySelectorAll('.bgm-btn').forEach(b => b.textContent = '❚❚');
 }
-// 첫 클릭(입장 버튼, 테마 버튼 등) 때 음악을 바로 틀어요 — 브라우저는 클릭 전 소리를 막아서 이게 최선이에요
+// 휴대폰·컴퓨터 모두, 화면을 처음 건드리는 순간 음악을 틀어요 — 브라우저는 그 전엔 소리를 막아요
 function autoBgm(){
   if (yt || bgmStopped || !bgmUrl) return;
   const btn = document.querySelector('.bgm-btn');
   if (btn) bgmToggle(btn, bgmUrl);
 }
-document.addEventListener('pointerdown', e => {
+const firstTouch = e => {
   if (gestured) return; gestured = true;
-  if (!e.target.closest('.bgm-btn')) setTimeout(autoBgm, 0);
-}, { capture: true });
+  if (!(e.target.closest && e.target.closest('.bgm-btn'))) autoBgm();
+};
+['pointerdown', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, firstTouch, { capture: true }));
 function fitFrame(f){
   try{
     const d = f.contentDocument; if (!d) return;
@@ -164,8 +185,11 @@ function renderMode(){
   $('#user-css').textContent = M.css || '';
   renderHead(M);
   ['#band-above', '#band-foot', '#hcol-l', '#hcol-c', '#hcol-r', '#bgm-float-slot'].forEach(s => $(s).innerHTML = '');
-  if (yt){ yt.remove(); yt = null; }
+  const prevUrl = bgmUrl;
   bgmUrl = ((M.side || []).find(w => w.t === 'bgm') || {}).url || '';
+  if (bgmUrl !== prevUrl) bgmStop();
+  preloadBgm();
+  if (yt) document.querySelectorAll('.bgm-btn').forEach(b => b.textContent = '❚❚');
   const wcss = [];
   (M.side || []).forEach((w, i) => {
     const el = widget(w, i); if (!el) return;
@@ -463,7 +487,7 @@ function openDeco(){
   const M = D.modes[mode];
   const side = JSON.parse(JSON.stringify(M.side || []));   // 저장 전까지는 복사본을 고쳐요
   const m = modal('<div class="dc-head"><h2>꾸미기</h2><span class="dc-mode">' + esc(M.name || mode.toUpperCase()) + ' 테마</span></div>' +
-    '<nav class="dc-tabs"><button type="button" data-tab="board" class="on">게시판</button><button type="button" data-tab="banner">배너</button><button type="button" data-tab="widget">위젯</button><button type="button" data-tab="css">CSS</button></nav>' +
+    '<nav class="dc-tabs"><button type="button" data-tab="board" class="on">게시판</button><button type="button" data-tab="banner">배너</button><button type="button" data-tab="bgm">음악</button><button type="button" data-tab="widget">위젯</button><button type="button" data-tab="css">CSS</button></nav>' +
     '<div id="dc-body"></div>' +
     '<div class="ll-act"><button type="button" class="ll-cancel">닫기</button><button type="button" class="ll-save">저장</button></div>');
   m.classList.add('ll-drawer');
@@ -485,6 +509,7 @@ function openDeco(){
       board: '<p class="dc-tip">쉼표로 나눠서 적으면 그 순서대로 메뉴에 나와요.</p><label class="ll-f">게시판 이름<input id="dc-cats" value="' + esc(catsDraft) + '"></label>',
       banner: '<p class="dc-tip">배너 칸을 여러 개 만들 수 있어요. 넘치면 칸 안에서 스크롤돼요.</p>' + ws.filter(x => x.w.t === 'banner').map(x => bannerBox(x.w, x.i)).join('') +
         '<button type="button" class="dc-add" id="dc-newbanner">＋ 새 배너 칸 만들기</button>',
+      bgm: '<p class="dc-tip">유튜브 주소를 넣으면 그 노래가 나와요. 지금 보고 있는 ' + esc(M.name || mode.toUpperCase()) + ' 테마의 음악만 바뀌어요.</p>' + (ws.filter(x => x.w.t === 'bgm').map(x => '<div class="dc-banner dc-bgm" data-gi="' + x.i + '"><label class="ll-f">노래 제목<input data-gtitle value="' + esc(x.w.title || '') + '"></label><label class="ll-f">작은 글씨 (없으면 비워두기)<input data-gsub value="' + esc(x.w.sub || '') + '"></label><label class="ll-f">유튜브 주소<input data-gurl placeholder="https://youtu.be/..." value="' + esc(x.w.url || '') + '"></label></div>').join('') || '<p class="dc-tip">음악 위젯이 없어요.</p><button type="button" class="dc-add" id="dc-newbgm">＋ 음악 위젯 만들기</button>'),
       widget: '<p class="dc-tip">위젯 안의 HTML을 고칠 수 있어요.</p>' + (ws.filter(x => x.w.t === 'html').map(x => '<details class="dc-w"><summary>' + esc(x.w.note || x.w.id) + '</summary><textarea class="dc-code" data-wi="' + x.i + '" spellcheck="false">' + esc(x.w.html) + '</textarea></details>').join('') || '<p class="dc-tip">HTML 위젯이 없어요.</p>'),
       css: '<p class="dc-tip">홈 전체 디자인 CSS예요. 러브로그에서 쓰던 그대로 들어가 있어요.</p><textarea id="dc-css" class="dc-code tall" spellcheck="false">' + esc(cssDraft) + '</textarea>'
     };
@@ -494,8 +519,9 @@ function openDeco(){
   const sync = () => {   // 입력한 값을 복사본에 담아요
     const c = $('#dc-css', m); if (c) cssDraft = c.value;
     const k = $('#dc-cats', m); if (k) catsDraft = k.value;
+    m.querySelectorAll('[data-gi]').forEach(g => { const w = side[+g.dataset.gi]; w.title = $('[data-gtitle]', g).value; w.sub = $('[data-gsub]', g).value; w.url = $('[data-gurl]', g).value.trim(); });
     m.querySelectorAll('textarea[data-wi]').forEach(t => { side[+t.dataset.wi].html = t.value; });
-    m.querySelectorAll('.dc-banner').forEach(b => {
+    m.querySelectorAll('.dc-banner:not(.dc-bgm)').forEach(b => {
       const w = side[+b.dataset.bi];
       w.label = $('[data-blabel]', b).value; w.col = $('[data-bcol]', b).value;
       b.querySelectorAll('.dc-item').forEach(r => {
@@ -507,6 +533,7 @@ function openDeco(){
   draw();
   body.addEventListener('click', e => {
     const t = e.target;
+    if (t.id === 'dc-newbgm'){ sync(); side.push({ t: 'bgm', col: 'r', title: '', url: '', style: 'f-pill' }); draw(); return; }
     if (t.id === 'dc-newbanner'){ sync(); side.push({ t: 'banner', col: 'l', label: 'BANNERS', items: [] }); draw(); return; }
     const b = t.closest('.dc-banner'); if (!b) return;
     const w = side[+b.dataset.bi];
@@ -524,10 +551,13 @@ function openDeco(){
   $('.ll-cancel', m).onclick = () => m.remove();
   $('.ll-save', m).onclick = async () => {
     sync();
+    const badUrl = side.find(w => w.t === 'bgm' && w.url && !ytId(w.url));
+    if (badUrl){ toast('유튜브 주소가 아닌 것 같아요. 다시 확인해 주세요'); return; }
     M.css = cssDraft; M.side = side;
     const cats = catsDraft.split(',').map(x => x.trim()).filter(Boolean);
     if (cats.length) D.cats = cats;
     await updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode]: M, cats: D.cats });
+    bgmStop(); if (ytPre){ ytPre.remove(); ytPre = null; ytPreId = ''; }
     m.remove(); toast('꾸미기를 저장했어요'); renderMode();
   };
 }
@@ -641,6 +671,7 @@ document.addEventListener('click', e => {
   if (a){ const lb = document.createElement('div'); lb.id = 'lightbox'; lb.innerHTML = '<img src="' + esc(a.dataset.img) + '" alt="">'; lb.onclick = () => lb.remove(); document.body.appendChild(lb); }
 });
 document.addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG' && !e.target.closest('.wr')) e.preventDefault(); });
 document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
 $('#dual-sw').onclick = () => { mode = mode === 'a' ? 'b' : 'a'; store.set('ll-mode-' + HANDLE, mode); renderMode(); autoBgm(); };
 $('#tb-home').onclick = () => location.hash = '#/';
