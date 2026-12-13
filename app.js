@@ -22,6 +22,7 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 
 let D = null;          // 홈 데이터 (home 문서 + 글 + 사진)
 let user = null, isOwner = false;
+let editing = false, editSnap = null;
 let mode = 'a', yt = null, bgmUrl = '', bgmStopped = false, gestured = false;
 
 /* ───────── 위젯 CSS 범위 지정 (러브로그와 같은 방식) ───────── */
@@ -174,6 +175,66 @@ function widget(w, i){
     }
     el.className = 'side sw-bgm'; el.setAttribute('style', vars + ';background:' + (w.bg || 'transparent') + ';color:' + (w.tc || 'inherit'));
     el.innerHTML = inner; el.querySelector('button').onclick = e => bgmToggle(e.currentTarget, w.url);
+  } else if (w.t === 'menu'){
+    el.className = 'side sw-menu';
+    const M = D.modes[mode], n = c => D.posts.filter(p => p.cat === c && (isOwner || !p.priv)).length;
+    const ic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    const homeI = ic + '<path d="M4 11l8-6.5 8 6.5"></path><path d="M6.5 9.5V19h11V9.5"></path></svg>';
+    const galI = ic + '<rect x="4" y="5" width="16" height="14" rx="2.5"></rect><path d="M4 16l4.5-4.5 4 4 2.5-2.5L20 18"></path><circle cx="15.5" cy="9.5" r="1.4"></circle></svg>';
+    const catI = ic + '<rect x="5" y="5" width="14" height="14" rx="2.5"></rect><path d="M9 10h6M9 14h4"></path></svg>';
+    el.innerHTML = '<p class="label">' + esc(w.label || 'MENU') + '</p><nav class="m-list m-cats">' +
+      '<a class="m-it" data-mc="home" title="' + esc(M.homeName || 'HOME') + '">' + homeI + '<span class="t">' + esc(M.homeName || 'HOME') + '</span></a>' +
+      '<a class="m-it" data-mc="__gal" title="' + esc(M.galName || 'GALLERY') + '">' + galI + '<span class="t">' + esc(M.galName || 'GALLERY') + '</span><span class="n">' + D.gallery.length + '</span></a>' +
+      D.cats.map(c => '<a class="m-it has-ini" data-mc="' + esc(c) + '" title="' + esc(c) + '">' + catI + '<i class="ini">' + esc([...c][0] || '') + '</i><span class="t">' + esc(c) + '</span><span class="n">' + n(c) + '</span></a>').join('') + '</nav>';
+    el.querySelectorAll('[data-mc]').forEach(x => x.onclick = () => { const c = x.dataset.mc; location.hash = c === 'home' ? '#/' : c === '__gal' ? '#/gal' : '#/c/' + encodeURIComponent(c); });
+  } else if (w.t === 'category'){
+    el.className = 'side sw-category';
+    const M = D.modes[mode], n = c => D.posts.filter(p => p.cat === c && (isOwner || !p.priv)).length;
+    el.innerHTML = '<p class="label">' + esc(w.label || 'CATEGORY') + '</p><ul id="cats" class="cats-w">' +
+      D.cats.map(c => '<li><a data-c="' + esc(c) + '"><span>' + esc(c) + '</span><span class="n">' + n(c) + '</span></a></li>').join('') +
+      '<li><a data-c="__gal"><span>' + esc(M.galName || 'GALLERY') + '</span><span class="n">' + D.gallery.length + '</span></a></li></ul>';
+    el.querySelectorAll('[data-c]').forEach(x => x.onclick = () => { const c = x.dataset.c; location.hash = c === '__gal' ? '#/gal' : '#/c/' + encodeURIComponent(c); });
+  } else if (['mag', 'recent', 'pinned', 'star'].includes(w.t)){
+    const vis = D.posts.filter(p => isOwner || !p.priv);
+    const sorted = vis.slice().sort((x, y) => String(y.date).localeCompare(x.date) || (y.at || 0) - (x.at || 0));
+    const list = w.t === 'pinned' ? sorted.filter(p => p.pinned) : w.t === 'star' ? sorted.filter(p => p.feat)
+      : sorted.slice().sort((x, y) => !!y.pinned - !!x.pinned).slice(0, +w.n || 5);
+    const def = { mag: 'LATEST', recent: 'LATEST', pinned: 'PINNED', star: 'BEST' }[w.t];
+    el.className = 'side sw-postlist sw-' + w.t;
+    el.innerHTML = '<p class="label">' + esc(w.label || def) + '</p>' + (list.length ? '<ul class="wl">' + list.map(p =>
+      '<li><a class="wl-it" href="#/p/' + esc(p.id) + '">' + (p.pinned && w.t !== 'pinned' ? '<i class="wl-pin">PIN</i>' : '') + '<b>' + esc(p.title || '(제목 없음)') + '</b><span class="wl-d">' + esc(p.date) + '</span></a></li>').join('') + '</ul>'
+      : '<p class="wl-empty">' + (w.t === 'star' ? '글을 쓸 때 「대표글」을 켜면 여기 모여요' : w.t === 'pinned' ? '고정한 글이 아직 없어요' : '아직 글이 없어요') + '</p>');
+  } else if (w.t === 'notice'){
+    el.className = 'side sw-notice';
+    el.innerHTML = '<p class="label">' + esc(w.label || 'NOTICE') + '</p>' + (w.title ? '<b class="nt-t">' + esc(w.title) + '</b>' : '') + '<div class="nt-b">' + esc(w.body || '').replace(/\n/g, '<br>') + '</div>';
+  } else if (w.t === 'search'){
+    el.className = 'side sw-search';
+    el.innerHTML = '<p class="label">' + esc(w.label || 'SEARCH') + '</p><input type="search" class="sr-in" placeholder="글 찾기" aria-label="글 찾기"><ul class="wl sr-out"></ul>';
+    const inp = $('.sr-in', el), out = $('.sr-out', el);
+    inp.oninput = () => {
+      const q = inp.value.trim().toLowerCase();
+      out.innerHTML = !q ? '' : D.posts.filter(p => (isOwner || !p.priv) && ((p.title || '') + ' ' + (p.sub || '') + ' ' + (p.excerpt || '')).toLowerCase().includes(q)).slice(0, 8)
+        .map(p => '<li><a class="wl-it" href="#/p/' + esc(p.id) + '"><b>' + esc(p.title || '(제목 없음)') + '</b><span class="wl-d">' + esc(p.date) + '</span></a></li>').join('') || '<li class="wl-empty">찾는 글이 없어요</li>';
+    };
+  } else if (w.t === 'letter'){
+    el.className = 'side sw-letter';
+    const at = Date.parse(w.open || ''), open = !at || Date.now() >= at;
+    const when = at ? new Date(at) : null;
+    const fmt = when ? (when.getMonth() + 1) + '월 ' + when.getDate() + '일 ' + String(when.getHours()).padStart(2, '0') + ':' + String(when.getMinutes()).padStart(2, '0') : '';
+    el.innerHTML = '<p class="label">' + esc(w.label || 'LETTER') + '</p><div class="lt-env' + (open ? ' open' : '') + '"><span class="lt-seal" aria-hidden="true">' + (open ? '✉' : '🔒') + '</span><b class="lt-t">' + esc(w.title || '편지') + '</b>' +
+      (open ? '<div class="lt-b">' + esc(w.body || '').replace(/\n/g, '<br>') + '</div>'
+        : '<p class="lt-wait">' + esc(fmt) + '에 열려요</p><p class="lt-cd" data-at="' + at + '"></p>' + (isOwner ? '<details class="lt-own"><summary>주인만 미리 보기</summary><div class="lt-b">' + esc(w.body || '').replace(/\n/g, '<br>') + '</div></details>' : '')) + '</div>';
+    if (!open){
+      let seen = false;
+      const cd = $('.lt-cd', el), tick = () => {
+        const s = Math.max(0, Math.floor((at - Date.now()) / 1000));
+        if (!el.isConnected){ if (seen) clearInterval(t); return; }
+        seen = true;
+        if (!s){ clearInterval(t); renderMode(); return; }
+        cd.textContent = Math.floor(s / 86400) + '일 ' + String(Math.floor(s % 86400 / 3600)).padStart(2, '0') + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      };
+      const t = setInterval(tick, 1000); tick();
+    }
   } else return null;
   return el;
 }
@@ -200,7 +261,7 @@ function renderMode(){
   });
   $('#widget-css').textContent = wcss.join('\n');
   // 배너 위젯이 여러 개면 한 칸 안에 위아래로 쌓아요 (CSS가 같은 자리에 겹쳐 놓는 경우 대비)
-  const bns = [...document.querySelectorAll('#home-grid .sw-banner')];
+  const bns = editing ? [] : [...document.querySelectorAll('#home-grid .sw-banner')];
   if (bns.length > 1){
     const area = getComputedStyle(bns[0]).gridArea;
     const stack = document.createElement('div'); stack.className = 'bn-stack';
@@ -216,6 +277,7 @@ function renderMode(){
     sw.setAttribute('aria-label', (O.name || '') + ' 테마로 전환');
   } else sw.hidden = true;
   renderCatbar(); route();
+  if (editing) decorateEdit();
 }
 
 let heroTimer = null;
@@ -320,10 +382,11 @@ function ownerBar(){
   $('#own-bar')?.remove();
   if (!isOwner) return;
   const bar = document.createElement('div'); bar.id = 'own-bar';
-  bar.innerHTML = '<button type="button" data-write="' + esc(D.cats[0]) + '">＋ 글</button><button type="button" id="bar-gal">＋ 사진</button><button type="button" id="bar-deco">꾸미기</button><button type="button" id="bar-backup">백업</button><button type="button" id="bar-imp">불러오기</button><button type="button" id="bar-new">＋ 새 홈</button>';
+  bar.innerHTML = '<button type="button" data-write="' + esc(D.cats[0]) + '">＋ 글</button><button type="button" id="bar-gal">＋ 사진</button><button type="button" id="bar-edit">위젯 편집</button><button type="button" id="bar-deco">꾸미기</button><button type="button" id="bar-backup">백업</button><button type="button" id="bar-imp">불러오기</button><button type="button" id="bar-new">＋ 새 홈</button>';
   document.body.appendChild(bar);
   $('#bar-gal').onclick = () => openEditor(null, null, 'gal');
   $('#bar-deco').onclick = openDeco;
+  $('#bar-edit').onclick = startEdit;
   $('#bar-backup').onclick = backup;
   $('#bar-imp').onclick = async () => { if (await confirmBox('러브로그 백업을 다시 불러올까요? 꾸미기는 백업 내용으로 바뀌고, 같은 글은 덮어써요.')){ show('import'); importScreen(); } };
   $('#bar-new').onclick = newHome;
@@ -382,6 +445,7 @@ function openEditor(p, cat, startTab){
         '<div class="wr-pop" id="ed-pop" hidden>' +
           '<label class="wr-pf">게시판<select id="ed-cat">' + D.cats.map(c => '<option' + (c === p.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></label>' +
           '<label class="wr-tg"><input type="checkbox" id="ed-pin"' + (p.pinned ? ' checked' : '') + '><span>맨 위 고정</span></label>' +
+          '<label class="wr-tg"><input type="checkbox" id="ed-feat"' + (p.feat ? ' checked' : '') + '><span>대표글</span></label>' +
           '<label class="wr-tg"><input type="checkbox" id="ed-lock"' + (p.locked ? ' checked' : '') + '><span>비밀글 · 제목만 보여요</span></label>' +
           '<label class="wr-tg"><input type="checkbox" id="ed-priv"' + (p.priv ? ' checked' : '') + '><span>비공개 · 나만 보기</span></label>' +
         '</div></div></div>' +
@@ -453,7 +517,7 @@ function openEditor(p, cat, startTab){
     const locked = $('#ed-lock', m).checked, priv = $('#ed-priv', m).checked;
     const id = isNew ? newId() : p.id;
     const data = { title, sub: $('#ed-sub', m).value.trim(), cat: $('#ed-cat', m).value, date: isNew ? today() : p.date, at: isNew ? Date.now() : (p.at || Date.now()),
-      pinned: $('#ed-pin', m).checked, priv, locked, excerpt: locked || priv ? '' : text.slice(0, 120), body: locked ? '' : html };
+      pinned: $('#ed-pin', m).checked, feat: $('#ed-feat', m).checked, priv, locked, excerpt: locked || priv ? '' : text.slice(0, 120), body: locked ? '' : html };
     $('.ll-save', m).disabled = true; $('#ed-state', m).textContent = '● 저장하는 중…';
     await setDoc(doc(db, 'homes', HANDLE, 'posts', id), data);
     if (locked) await setDoc(doc(db, 'homes', HANDLE, 'locked', id), { body: html });
@@ -482,8 +546,142 @@ function confirmBox(msg){
   });
 }
 
+/* ───────── 위젯 편집: 홈 화면에서 바로 끌어서 옮기고, 추가·수정·삭제 ───────── */
+const WCAT = [
+  ['기간 한정', [['letter', '편지함', '정한 날짜·시간에 열리는 편지']]],
+  ['글 · 탐색', [['menu', '메뉴', '홈·갤러리·카테고리 세로 목록'], ['category', '카테고리', '카테고리와 글 수'], ['search', '검색', '글 제목·내용 찾기'],
+    ['mag', '최신글', '고정글 + 최신 5개'], ['pinned', '고정글', '맨 위 고정한 글 모음'], ['star', '대표글', '「대표글」을 켠 글 모음'], ['notice', '공지', '제목 + 내용 고정 카드']]],
+  ['꾸밈 · 연결', [['bgm', '음악', '유튜브 노래'], ['banner', '배너', '이웃·링크 배너 모음'], ['html', '직접 쓰기 (HTML)', 'HTML을 직접 넣는 칸']]]
+];
+const WNAME = Object.fromEntries(WCAT.flatMap(g => g[1].map(x => [x[0], x[1]])));
+function startEdit(){
+  editSnap = JSON.parse(JSON.stringify(D.modes[mode].side || []));
+  editing = true; document.body.classList.add('ll-editing'); location.hash = '#/';
+  $('#own-bar').style.display = 'none';
+  const bar = document.createElement('div'); bar.id = 'edit-bar';
+  bar.innerHTML = '<span class="eb-t">위젯 편집 · ' + esc(D.modes[mode].name || mode.toUpperCase()) + ' 테마</span><button type="button" id="eb-add">＋ 위젯 추가</button><button type="button" id="eb-cancel">취소</button><button type="button" id="eb-done" class="on">저장</button>';
+  document.body.appendChild(bar);
+  $('#eb-add').onclick = () => addWidget();
+  $('#eb-cancel').onclick = () => { D.modes[mode].side = editSnap; endEdit(); };
+  $('#eb-done').onclick = async () => {
+    await updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode + '.side']: D.modes[mode].side });
+    toast('위젯 배치를 저장했어요'); endEdit();
+  };
+  renderMode();
+}
+function endEdit(){
+  editing = false; editSnap = null; document.body.classList.remove('ll-editing');
+  $('#edit-bar')?.remove(); if ($('#own-bar')) $('#own-bar').style.display = '';
+  renderMode();
+}
+function decorateEdit(){
+  const side = D.modes[mode].side || [];
+  ['#hcol-l', '#hcol-c', '#hcol-r'].forEach(s => {
+    const col = $(s); col.classList.add('ed-col');
+    if (!col.querySelector('.ed-drop-hint')){ const h = document.createElement('div'); h.className = 'ed-drop-hint'; h.textContent = { '#hcol-l': '왼쪽', '#hcol-c': '가운데', '#hcol-r': '오른쪽' }[s]; col.prepend(h); }
+  });
+  document.querySelectorAll('#home-grid [data-wi]').forEach(el => {
+    const w = side[+el.dataset.wi]; if (!w) return;
+    const t = document.createElement('div'); t.className = 'ed-tag';
+    t.innerHTML = '<span class="ed-grip" title="끌어서 옮기기">⠿</span><b>' + esc(w.note || w.label || WNAME[w.t] || w.t) + '</b><button type="button" data-ed="set" aria-label="설정">✎</button><button type="button" data-ed="del" aria-label="지우기">✕</button>';
+    el.prepend(t); el.classList.add('ed-w');
+    $('[data-ed=set]', t).onclick = () => widgetSettings(+el.dataset.wi);
+    $('[data-ed=del]', t).onclick = async () => { if (await confirmBox('「' + (w.note || w.label || WNAME[w.t] || w.t) + '」 위젯을 지울까요?')){ side.splice(+el.dataset.wi, 1); renderMode(); } };
+    $('.ed-grip', t).addEventListener('pointerdown', e => dragWidget(e, el));
+  });
+  // 홈에 안 보이는 위젯(떠 있는 음악 등)도 고칠 수 있게 목록으로 보여요
+  const hidden = side.map((w, i) => ({ w, i })).filter(x => !document.querySelector('#home-grid [data-wi="' + x.i + '"]'));
+  $('#ed-float')?.remove();
+  if (hidden.length){
+    const box = document.createElement('div'); box.id = 'ed-float';
+    box.innerHTML = '<span>칸 밖 위젯</span>' + hidden.map(x => '<button type="button" data-hi="' + x.i + '">' + esc(x.w.note || x.w.title || WNAME[x.w.t] || x.w.t) + ' ✎</button>').join('');
+    box.querySelectorAll('[data-hi]').forEach(b => b.onclick = () => widgetSettings(+b.dataset.hi));
+    $('#edit-bar').after(box);
+  }
+}
+function dragWidget(e, el){
+  e.preventDefault();
+  const side = D.modes[mode].side, r = el.getBoundingClientRect();
+  const ghost = el.cloneNode(true); ghost.className += ' ed-ghost'; ghost.style.width = r.width + 'px';
+  document.body.appendChild(ghost);
+  const ph = document.createElement('div'); ph.className = 'ed-ph'; ph.style.height = Math.min(r.height, 160) + 'px';
+  el.after(ph); el.classList.add('ed-lift');
+  const dx = e.clientX - r.left, dy = e.clientY - r.top;
+  const move = ev => {
+    ghost.style.transform = 'translate(' + (ev.clientX - dx) + 'px,' + (ev.clientY - dy) + 'px)';
+    ghost.style.visibility = 'hidden'; const under = document.elementFromPoint(ev.clientX, ev.clientY); ghost.style.visibility = '';
+    const col = under && under.closest('.ed-col'); if (!col) return;
+    const items = [...col.querySelectorAll(':scope > .ed-w:not(.ed-lift)')];
+    const before = items.find(it => { const b = it.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; });
+    if (before) before.before(ph); else col.appendChild(ph);
+    if (ev.clientY < 70) window.scrollBy(0, -14); else if (ev.clientY > innerHeight - 90) window.scrollBy(0, 14);
+  };
+  const up = () => {
+    removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    ghost.remove(); ph.replaceWith(el); el.classList.remove('ed-lift');
+    // 화면에 놓인 순서대로 위젯 목록을 다시 짜요
+    const order = [], seen = new Set();
+    [['l', '#hcol-l'], ['c', '#hcol-c'], ['r', '#hcol-r']].forEach(([c, s]) => $(s).querySelectorAll(':scope > .ed-w').forEach(x => {
+      const w = side[+x.dataset.wi]; if (!w) return; w.col = c; delete w.band; order.push(w); seen.add(+x.dataset.wi);
+    }));
+    side.forEach((w, i) => { if (!seen.has(i)) order.push(w); });
+    D.modes[mode].side = order; renderMode();
+  };
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  move(e);
+}
+function addWidget(){
+  const m = modal('<h2>위젯 추가</h2><label class="ll-f">넣을 자리<select id="aw-col"><option value="l">왼쪽</option><option value="c">가운데</option><option value="r" selected>오른쪽</option></select></label>' +
+    WCAT.map(([g, items]) => '<p class="aw-g">' + esc(g) + '</p><div class="aw-list">' + items.map(([t, n, d]) => '<button type="button" class="aw-it" data-t="' + t + '"><b>' + esc(n) + '</b><span>' + esc(d) + '</span></button>').join('') + '</div>').join('') +
+    '<div class="ll-act"><button type="button" class="ll-cancel">닫기</button></div>');
+  $('.ll-cancel', m).onclick = () => m.remove();
+  m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    const t = b.dataset.t, col = $('#aw-col', m).value;
+    const base = { t, col, id: 'w' + newId().slice(0, 8) };
+    const w = t === 'letter' ? { ...base, label: 'LETTER', title: '편지', open: '', body: '' }
+      : t === 'notice' ? { ...base, label: 'NOTICE', title: '', body: '' }
+      : t === 'banner' ? { ...base, label: 'BANNERS', items: [] }
+      : t === 'bgm' ? { ...base, title: '', url: '', style: 'f-pill' }
+      : t === 'html' ? { ...base, note: '직접 쓰기', html: '<div style="padding:16px">여기에 HTML</div>' }
+      : base;
+    (D.modes[mode].side = D.modes[mode].side || []).push(w);
+    m.remove(); renderMode();
+    if (['letter', 'notice', 'bgm', 'html'].includes(t)) widgetSettings(D.modes[mode].side.length - 1);
+  });
+}
+function widgetSettings(i){
+  const w = D.modes[mode].side[i]; if (!w) return;
+  const f = (k, label, v, type) => '<label class="ll-f">' + label + (type === 'area'
+    ? '<textarea data-k="' + k + '" style="min-height:120px;font:15px/1.6 \'Pretendard Variable\',sans-serif">' + esc(v || '') + '</textarea>'
+    : '<input data-k="' + k + '" type="' + (type || 'text') + '" value="' + esc(v || '') + '">') + '</label>';
+  const toLocal = s => { const t = Date.parse(s || ''); if (!t) return ''; const d = new Date(t - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+  let body = '';
+  if (w.t === 'letter') body = f('label', '위젯 이름', w.label) + f('title', '편지 제목', w.title) + f('open', '열리는 날짜·시간', toLocal(w.open), 'datetime-local') + f('body', '편지 내용 (그 시간 전엔 주인만 보여요)', w.body, 'area');
+  else if (w.t === 'notice') body = f('label', '위젯 이름', w.label) + f('title', '공지 제목', w.title) + f('body', '공지 내용', w.body, 'area');
+  else if (w.t === 'mag' || w.t === 'recent') body = f('label', '위젯 이름', w.label) + f('n', '보여줄 글 수', w.n || 5, 'number');
+  else if (w.t === 'bgm') body = f('title', '노래 제목', w.title) + f('sub', '작은 글씨', w.sub) + f('url', '유튜브 주소', w.url);
+  else if (w.t === 'html') body = f('note', '위젯 이름 (나만 보여요)', w.note) + '<label class="ll-f">HTML<textarea data-k="html" spellcheck="false" style="min-height:260px">' + esc(w.html || '') + '</textarea></label>';
+  else if (w.t === 'banner'){ openDeco('banner'); return; }
+  else body = f('label', '위젯 이름', w.label);
+  const m = modal('<h2>' + esc(WNAME[w.t] || w.t) + ' 위젯</h2>' + body + '<div class="ll-act"><button type="button" class="ll-cancel">닫기</button><button type="button" class="ll-save">적용</button></div>');
+  $('.ll-cancel', m).onclick = () => m.remove();
+  $('.ll-save', m).onclick = () => {
+    m.querySelectorAll('[data-k]').forEach(x => {
+      const k = x.dataset.k; let v = x.value;
+      if (k === 'open') v = v ? new Date(v).toISOString() : '';
+      if (k === 'n') v = Math.max(1, Math.min(20, +v || 5));
+      if (k === 'url') v = v.trim();
+      w[k] = v;
+    });
+    if (w.t === 'bgm' && w.url && !ytId(w.url)){ toast('유튜브 주소가 아닌 것 같아요'); return; }
+    m.remove(); renderMode();
+    if (!editing) updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode + '.side']: D.modes[mode].side }).then(() => toast('저장했어요'));
+  };
+}
+
 /* 꾸미기: 모드별 CSS, 위젯 HTML, 배너 위젯을 바로 고쳐요 */
-function openDeco(){
+function openDeco(startTab){
+  if (typeof startTab !== 'string') startTab = 'board';
   const M = D.modes[mode];
   const side = JSON.parse(JSON.stringify(M.side || []));   // 저장 전까지는 복사본을 고쳐요
   const m = modal('<div class="dc-head"><h2>꾸미기</h2><span class="dc-mode">' + esc(M.name || mode.toUpperCase()) + ' 테마</span></div>' +
@@ -491,7 +689,8 @@ function openDeco(){
     '<div id="dc-body"></div>' +
     '<div class="ll-act"><button type="button" class="ll-cancel">닫기</button><button type="button" class="ll-save">저장</button></div>');
   m.classList.add('ll-drawer');
-  let tab = 'board';
+  let tab = startTab;
+  m.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
   m.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { sync(); tab = b.dataset.tab; m.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); draw(); });
   const body = $('#dc-body', m);
   const bannerBox = (w, i) => '<div class="dc-banner" data-bi="' + i + '"><div class="dc-bhead"><label class="ll-f">배너 위젯 이름<input data-blabel value="' + esc(w.label || '') + '"></label>' +
@@ -638,7 +837,7 @@ async function importLovelog(files){
     log('글 옮기는 중… ' + (++i) + ' / ' + bk.posts.length);
     const locked = !!p.secret, body = swap(p.body || '');
     await setDoc(doc(db, 'homes', HANDLE, 'posts', p.id), { title: p.title || '', cat: p.cat || cats[0], date: p.date || today(), at: Date.parse((p.date || '').replace(/\./g, '-')) || Date.now(),
-      pinned: !!p.pinned, priv: !!p.priv, locked, excerpt: locked || p.priv ? '' : (p.excerpt || ''), body: locked ? '' : body });
+      pinned: !!p.pinned, feat: !!p.feat, sub: p.subt || '', priv: !!p.priv, locked, excerpt: locked || p.priv ? '' : (p.excerpt || ''), body: locked ? '' : body });
     if (locked) await setDoc(doc(db, 'homes', HANDLE, 'locked', p.id), { body });
   }
   for (const g of bk.gallery || []){

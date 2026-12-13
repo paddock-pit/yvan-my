@@ -259,6 +259,61 @@ body.theme-cyber.catsh-list #catbar a.on::after{right:2px;bottom:2px;border-widt
 #view-import h1{margin:0 0 12px;font-size:22px}
 .imp-log{color:var(--muted);font-size:14px}
 .imp-or{margin:14px 0 8px;color:var(--muted);font-size:13px}
+
+/* 새 위젯 기본 모양 — 홈 CSS로 얼마든지 덮어쓸 수 있어요 */
+.sw-postlist,.sw-notice,.sw-search,.sw-letter,.sw-menu,.sw-category{padding:16px 18px;background:var(--card);border:1px solid var(--line);margin-bottom:16px}
+.sw-postlist .label,.sw-notice .label,.sw-search .label,.sw-letter .label,.sw-menu .label,.sw-category .label{margin:0 0 10px;font:700 11px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:var(--pri)}
+.wl{list-style:none;margin:0;padding:0}
+.wl-it{display:flex;align-items:baseline;gap:8px;padding:8px 0;border-bottom:1px dashed color-mix(in srgb,var(--pri) 30%,transparent);color:inherit;text-decoration:none}
+.wl li:last-child .wl-it{border-bottom:0}
+.wl-it b{flex:1;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wl-d{font:11px 'IBM Plex Mono',monospace;opacity:.6}
+.wl-pin{font:700 9px 'IBM Plex Mono',monospace;color:var(--pri);font-style:normal}
+.wl-empty{font-size:13px;opacity:.6;margin:0;padding:6px 0}
+.nt-t{display:block;font-size:15px;margin-bottom:6px}
+.nt-b,.lt-b{font-size:14px;line-height:1.7;white-space:normal}
+.sr-in{width:100%;box-sizing:border-box;padding:10px 12px;font:16px 'Pretendard Variable',sans-serif;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
+.sr-out:not(:empty){margin-top:8px}
+.lt-env{position:relative;padding:18px 16px 16px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--pri) 8%,transparent);text-align:center}
+.lt-env.open{text-align:left}
+.lt-seal{display:block;font-size:26px;margin-bottom:6px;text-align:center}
+.lt-t{display:block;font-size:15px;margin-bottom:6px;text-align:center}
+.lt-wait{margin:4px 0;font-size:13px;opacity:.8}
+.lt-cd{margin:0;font:700 18px 'IBM Plex Mono',monospace;color:var(--pri)}
+.lt-own{margin-top:10px;font-size:12px;text-align:left}
+.sw-menu .m-list{display:flex;flex-direction:column;gap:2px}
+.sw-menu .m-it{display:flex;align-items:center;gap:8px;padding:8px 6px;cursor:pointer;color:inherit;border-radius:6px}
+.sw-menu .m-it svg{width:18px;height:18px;flex:none}
+.sw-menu .m-it .ini{display:none}
+.sw-menu .m-it .t{flex:1;font-size:14px}
+.sw-menu .m-it .n,.sw-category .n{font:11px 'IBM Plex Mono',monospace;opacity:.6}
+.sw-menu .m-it:hover{background:color-mix(in srgb,var(--pri) 14%,transparent)}
+.sw-category ul{list-style:none;margin:0;padding:0}
+.sw-category a{display:flex;justify-content:space-between;padding:7px 0;cursor:pointer;color:inherit;font-size:14px}
+/* 위젯 편집 모드 */
+body.ll-editing .ed-col{min-height:120px;outline:2px dashed rgba(255,255,255,.25);outline-offset:4px;border-radius:6px;padding-top:4px}
+.ed-drop-hint{display:none}
+body.ll-editing .ed-drop-hint{display:block;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.2em;color:#fff;opacity:.55;margin:2px 0 8px;text-align:center}
+.ed-w{outline:2px solid var(--pri,#f7b0cd);outline-offset:2px}
+.ed-tag{position:relative;z-index:6;display:flex;align-items:center;gap:6px;margin:0 0 6px;padding:4px 6px;background:#111;color:#fff;border-radius:8px;font:600 12px 'Pretendard Variable',sans-serif}
+.ed-tag b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-tag button{width:32px;height:32px;border:0;border-radius:6px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:13px}
+.ed-grip{display:inline-flex;align-items:center;justify-content:center;width:36px;height:32px;border-radius:6px;background:var(--pri,#f7b0cd);color:#111;font-size:18px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.ed-lift{display:none!important}
+.ed-ph{border:2px dashed var(--pri,#f7b0cd);border-radius:8px;margin-bottom:16px;background:rgba(255,255,255,.06)}
+.ed-ghost{position:fixed!important;left:0;top:0;z-index:500;pointer-events:none;opacity:.85;box-shadow:0 18px 40px rgba(0,0,0,.45);margin:0!important;max-height:220px;overflow:hidden}
+#edit-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;background:rgba(12,12,16,.92);border:1px solid rgba(255,255,255,.18);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35);color:#fff;font:600 13px 'Pretendard Variable',sans-serif;max-width:calc(100vw - 24px)}
+#edit-bar .eb-t{opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#edit-bar button{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:inherit;cursor:pointer;white-space:nowrap}
+#edit-bar button.on{background:var(--pri,#f7b0cd);color:#111}
+#ed-float{position:fixed;left:50%;top:40px;transform:translateX(-50%);z-index:90;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:rgba(12,12,16,.85);border-radius:12px;color:#fff;font:12px 'Pretendard Variable',sans-serif;max-width:calc(100vw - 24px)}
+#ed-float button{min-height:32px;padding:0 10px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font:inherit}
+.aw-g{margin:16px 0 8px;font:700 12px 'Pretendard Variable',sans-serif;color:#b04a78}
+.aw-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.aw-it{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px;border:1px solid #e2ddd7;border-radius:10px;background:#fff;cursor:pointer;text-align:left;font-family:'Pretendard Variable',sans-serif}
+.aw-it b{font-size:14px;color:#222}.aw-it span{font-size:12px;color:#777}
+.aw-it:hover{border-color:#b04a78}
+@media (max-width:640px){#edit-bar .eb-t{display:none}}
 </style>
 </head>
 <body class="loading">
