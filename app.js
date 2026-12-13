@@ -130,7 +130,8 @@ const firstTouch = e => {
 ['pointerdown', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, firstTouch, { capture: true }));
 function fitFrame(f){
   try{
-    const d = f.contentDocument; if (!d) return;
+    const d = f.contentDocument; if (!d || !d.body || f._fitDoc === d) return;
+    f._fitDoc = d;
     const set = () => { f.style.height = Math.ceil(d.documentElement.scrollHeight) + 'px'; };
     set(); setTimeout(set, 300); setTimeout(set, 1200);
     if (window.ResizeObserver) new ResizeObserver(set).observe(d.body);
@@ -147,6 +148,8 @@ function widget(w, i){
       f.setAttribute('sandbox', 'allow-same-origin allow-popups');
       f.srcdoc = '<!doctype html><meta charset="utf-8"><base target="_blank">' + p.html;
       f.addEventListener('load', () => fitFrame(f)); box.appendChild(f);
+      // 다시 그릴 때 load 신호를 놓치는 경우가 있어서, 잠깐씩 다시 확인해요
+      [60, 400, 1200, 3000].forEach(ms => setTimeout(() => { const d = f.contentDocument; if (d && d.readyState === 'complete' && d.body && d.body.childNodes.length) fitFrame(f); }, ms));
     } else {
       box.innerHTML = '<div class="hw-in hw-' + esc(w.id) + '">' + p.html + '</div>';
       el.dataset.css = p.css;
