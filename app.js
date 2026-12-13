@@ -216,8 +216,9 @@ function renderHead(M){
   bp.style.display = M.bgImg ? 'block' : 'none'; bp.style.backgroundImage = M.bgImg ? 'url("' + M.bgImg + '")' : '';
   bp.style.setProperty('--dim', ((M.bgDim ?? 34) / 100).toFixed(2));
   $('#bg-html').innerHTML = M.bgHtml || '';
-  document.body.style.setProperty('--pri', M.pri || '');
-  if (!M.pri) document.body.style.removeProperty('--pri');
+  document.body.classList.add('h-' + HANDLE);
+  const pri = M.pri || (HANDLE === 'yvanstadel' ? '' : M.col) || '';
+  if (pri) document.body.style.setProperty('--pri', pri); else document.body.style.removeProperty('--pri');
   if (M.bgC) document.body.style.setProperty('--bg', M.bgC); else document.body.style.removeProperty('--bg');
 }
 function renderCatbar(){
@@ -662,7 +663,11 @@ function gate(){
 let first = true;
 onAuthStateChanged(auth, async u => {
   user = u;
-  if (FOREIGN && !u){ location.replace(location.pathname); return; }
+  if (FOREIGN && !u){
+    document.body.classList.remove('loading'); show('import');
+    $('#view-import').innerHTML = '<div class="side imp"><h1>@' + esc(HANDLE) + '</h1><p>이 주소에서는 홈 주인만 볼 수 있어요. 오른쪽 위 <b>LOGIN</b>으로 로그인해 주세요.</p><p><a href="/">→ ' + esc(HOST_HOME) + ' 홈으로 가기</a></p></div>';
+    return;
+  }
   $('#tb-login').textContent = u ? 'LOGOUT' : 'LOGIN';
   try{ await load(); }catch(e){ console.error(e); D = null; }
   document.body.classList.remove('loading');

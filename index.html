@@ -7,11 +7,13 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style id="base-css">
-:root{--bg:#050806;--card:#09130f;--line:rgba(47,174,120,.45);--tx:#eef5f0;--body:#d8e2dc;--muted:#9fb5a9;--pri:#2fae78;--ink:#eef5f0}
+body{--pri:#9a9aa2;--bg:#08080a;--card:#111114;--line:color-mix(in srgb,var(--pri) 45%,transparent);--tx:#eeeef0;--body:#d6d6da;--muted:#9a9aa2;--ink:#f4f4f6}
+/* 이반 홈 기본색 */
+body.h-yvanstadel{--bg:#050806;--card:#09130f;--line:rgba(47,174,120,.45);--tx:#eef5f0;--body:#d8e2dc;--muted:#9fb5a9;--pri:#2fae78;--ink:#eef5f0}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif;color:var(--tx);background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased}
-body.mode-b{--bg:#dcd6e4;--card:#eeeaf3;--line:#cbc2d8;--tx:#4a4456;--body:#5f5870;--muted:#9890a6;--pri:#8a7aa8;--ink:#4a4456}
+body.h-yvanstadel.mode-b{--bg:#dcd6e4;--card:#eeeaf3;--line:#cbc2d8;--tx:#4a4456;--body:#5f5870;--muted:#9890a6;--pri:#8a7aa8;--ink:#4a4456}
 a{color:inherit}
 img{max-width:100%}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px 140px}
