@@ -324,6 +324,11 @@ body.ll-editing .ed-drop-hint{display:block;font:700 10px 'IBM Plex Mono',monosp
 .aw-it b{font-size:14px;color:#222}.aw-it span{font-size:12px;color:#777}
 .aw-it:hover{border-color:#b04a78}
 @media (max-width:640px){#edit-bar .eb-t{display:none}}
+
+/* 자동 정렬: 러브로그 CSS가 정한 칸 자리를 무시하고 순서대로 빈틈 없이 쌓아요 */
+body.ll-autoflow #view-page #home-grid{grid-template-areas:none!important;grid-auto-flow:row dense!important;align-items:start!important}
+body.ll-autoflow #view-page #home-grid .side,body.ll-autoflow #view-page #home-grid .bn-stack{grid-area:auto!important;grid-row:auto!important;grid-column:auto!important;order:0!important}
+#edit-bar button.on2{outline:2px solid var(--pri,#f7b0cd)}
 </style>
 </head>
 <body class="loading">

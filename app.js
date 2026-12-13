@@ -138,7 +138,8 @@ function fitFrame(f){
   }catch(e){}
 }
 function widget(w, i){
-  const el = document.createElement('div'); el.dataset.wi = i;
+  // data-wi는 러브로그 CSS가 위치를 정할 때 쓰는 번호라, 지우거나 옮겨도 바뀌지 않게 따로 저장해요
+  const el = document.createElement('div'); el.dataset.wi = w.wi ?? i; el.dataset.ix = i;
   if (w.t === 'html'){
     const p = prepWidget(w);
     el.className = 'side sw-html w-bare w-html' + (w.flush ? ' w-flush' : '') + (w.edge ? ' w-edge' : '') + (w.top ? ' w-top' : '') + (w.bottom ? ' w-bottom' : '');
@@ -245,6 +246,7 @@ function widget(w, i){
 function renderMode(){
   const M = D.modes[mode], other = mode === 'a' ? 'b' : 'a', O = D.modes[other];
   document.body.classList.remove('mode-a', 'mode-b'); document.body.classList.add('mode-' + mode);
+  document.body.classList.toggle('ll-autoflow', !!M.autoFlow);
   document.title = D.name + ' · Love Lap';
   $('#user-css').textContent = M.css || '';
   renderHead(M);
@@ -560,23 +562,30 @@ const WCAT = [
 ];
 const WNAME = Object.fromEntries(WCAT.flatMap(g => g[1].map(x => [x[0], x[1]])));
 function startEdit(){
+  (D.modes[mode].side || []).forEach((w, i) => { if (w.wi == null) w.wi = i; });
   editSnap = JSON.parse(JSON.stringify(D.modes[mode].side || []));
   editing = true; document.body.classList.add('ll-editing'); location.hash = '#/';
   $('#own-bar').style.display = 'none';
   const bar = document.createElement('div'); bar.id = 'edit-bar';
-  bar.innerHTML = '<span class="eb-t">위젯 편집 · ' + esc(D.modes[mode].name || mode.toUpperCase()) + ' 테마</span><button type="button" id="eb-add">＋ 위젯 추가</button><button type="button" id="eb-cancel">취소</button><button type="button" id="eb-done" class="on">저장</button>';
+  bar.innerHTML = '<span class="eb-t">위젯 편집 · ' + esc(D.modes[mode].name || mode.toUpperCase()) + ' 테마</span><button type="button" id="eb-add">＋ 위젯 추가</button><button type="button" id="eb-flow"' + (D.modes[mode].autoFlow ? ' class="on2"' : '') + '>자동 정렬 ' + (D.modes[mode].autoFlow ? '켜짐' : '꺼짐') + '</button><button type="button" id="eb-cancel">취소</button><button type="button" id="eb-done" class="on">저장</button>';
   document.body.appendChild(bar);
   $('#eb-add').onclick = () => addWidget();
-  $('#eb-cancel').onclick = () => { D.modes[mode].side = editSnap; endEdit(); };
+  $('#eb-flow').onclick = () => {
+    const M = D.modes[mode]; M.autoFlow = !M.autoFlow;
+    $('#eb-flow').textContent = '자동 정렬 ' + (M.autoFlow ? '켜짐' : '꺼짐'); $('#eb-flow').classList.toggle('on2', M.autoFlow);
+    toast(M.autoFlow ? '위젯을 빈틈 없이 순서대로 쌓아요' : 'CSS가 정한 자리로 돌아가요'); renderMode();
+  };
+  const flowSnap = !!D.modes[mode].autoFlow;
+  $('#eb-cancel').onclick = () => { D.modes[mode].side = editSnap; D.modes[mode].autoFlow = flowSnap; endEdit(); };
   $('#eb-done').onclick = async () => {
-    await updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode + '.side']: D.modes[mode].side });
+    await updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode + '.side']: D.modes[mode].side, ['modes.' + mode + '.autoFlow']: !!D.modes[mode].autoFlow });
     toast('위젯 배치를 저장했어요'); endEdit();
   };
   renderMode();
 }
 function endEdit(){
   editing = false; editSnap = null; document.body.classList.remove('ll-editing');
-  $('#edit-bar')?.remove(); if ($('#own-bar')) $('#own-bar').style.display = '';
+  $('#edit-bar')?.remove(); $('#ed-float')?.remove(); if ($('#own-bar')) $('#own-bar').style.display = '';
   renderMode();
 }
 function decorateEdit(){
@@ -585,17 +594,17 @@ function decorateEdit(){
     const col = $(s); col.classList.add('ed-col');
     if (!col.querySelector('.ed-drop-hint')){ const h = document.createElement('div'); h.className = 'ed-drop-hint'; h.textContent = { '#hcol-l': '왼쪽', '#hcol-c': '가운데', '#hcol-r': '오른쪽' }[s]; col.prepend(h); }
   });
-  document.querySelectorAll('#home-grid [data-wi]').forEach(el => {
-    const w = side[+el.dataset.wi]; if (!w) return;
+  document.querySelectorAll('#home-grid [data-ix]').forEach(el => {
+    const w = side[+el.dataset.ix]; if (!w) return;
     const t = document.createElement('div'); t.className = 'ed-tag';
     t.innerHTML = '<span class="ed-grip" title="끌어서 옮기기">⠿</span><b>' + esc(w.note || w.label || WNAME[w.t] || w.t) + '</b><button type="button" data-ed="set" aria-label="설정">✎</button><button type="button" data-ed="del" aria-label="지우기">✕</button>';
     el.prepend(t); el.classList.add('ed-w');
-    $('[data-ed=set]', t).onclick = () => widgetSettings(+el.dataset.wi);
-    $('[data-ed=del]', t).onclick = async () => { if (await confirmBox('「' + (w.note || w.label || WNAME[w.t] || w.t) + '」 위젯을 지울까요?')){ side.splice(+el.dataset.wi, 1); renderMode(); } };
+    $('[data-ed=set]', t).onclick = () => widgetSettings(+el.dataset.ix);
+    $('[data-ed=del]', t).onclick = async () => { if (await confirmBox('「' + (w.note || w.label || WNAME[w.t] || w.t) + '」 위젯을 지울까요?')){ side.splice(+el.dataset.ix, 1); renderMode(); } };
     $('.ed-grip', t).addEventListener('pointerdown', e => dragWidget(e, el));
   });
   // 홈에 안 보이는 위젯(떠 있는 음악 등)도 고칠 수 있게 목록으로 보여요
-  const hidden = side.map((w, i) => ({ w, i })).filter(x => !document.querySelector('#home-grid [data-wi="' + x.i + '"]'));
+  const hidden = side.map((w, i) => ({ w, i })).filter(x => !document.querySelector('#home-grid [data-ix="' + x.i + '"]'));
   $('#ed-float')?.remove();
   if (hidden.length){
     const box = document.createElement('div'); box.id = 'ed-float';
@@ -627,7 +636,7 @@ function dragWidget(e, el){
     // 화면에 놓인 순서대로 위젯 목록을 다시 짜요
     const order = [], seen = new Set();
     [['l', '#hcol-l'], ['c', '#hcol-c'], ['r', '#hcol-r']].forEach(([c, s]) => $(s).querySelectorAll(':scope > .ed-w').forEach(x => {
-      const w = side[+x.dataset.wi]; if (!w) return; w.col = c; delete w.band; order.push(w); seen.add(+x.dataset.wi);
+      const w = side[+x.dataset.ix]; if (!w) return; w.col = c; delete w.band; order.push(w); seen.add(+x.dataset.ix);
     }));
     side.forEach((w, i) => { if (!seen.has(i)) order.push(w); });
     D.modes[mode].side = order; renderMode();
@@ -642,7 +651,8 @@ function addWidget(){
   $('.ll-cancel', m).onclick = () => m.remove();
   m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     const t = b.dataset.t, col = $('#aw-col', m).value;
-    const base = { t, col, id: 'w' + newId().slice(0, 8) };
+    const used = (D.modes[mode].side || []).map((x, i) => x.wi ?? i);
+    const base = { t, col, id: 'w' + newId().slice(0, 8), wi: used.length ? Math.max(...used) + 1 : 0 };
     const w = t === 'letter' ? { ...base, label: 'LETTER', title: '편지', open: '', body: '' }
       : t === 'notice' ? { ...base, label: 'NOTICE', title: '', body: '' }
       : t === 'banner' ? { ...base, label: 'BANNERS', items: [] }
@@ -824,7 +834,7 @@ async function importLovelog(files){
     const s = mm.snap;
     modes[k] = swap({
       name: mm.name || k.toUpperCase(), btn: mm.btn || '', col: mm.col || '#888', css: s.customCss || '',
-      side: (s.side || []).map(w => w.t === 'banner' ? { ...w, items: (w.items || []).map(it => it.h ? { h: it.h, name: (NEIGH[it.h] || [it.h])[0], url: (NEIGH[it.h] || [0, '#'])[1] } : { img: it.img, url: it.url || '' }) } : w),
+      side: (s.side || []).map((w, wi) => ({ ...w, wi })).map(w => w.t === 'banner' ? { ...w, items: (w.items || []).map(it => it.h ? { h: it.h, name: (NEIGH[it.h] || [it.h])[0], url: (NEIGH[it.h] || [0, '#'])[1] } : { img: it.img, url: it.url || '' }) } : w),
       enterImg: s.enterImg || deco.enterImg || '', enterText: s.enterText ?? deco.enterText ?? '', homeName: s.homeName || 'GRID', galName: s.galName || 'GALLERY',
       head: { mode: s.headMode || deco.headMode || 'none', h: s.headH || deco.headH || 380, sec: s.hdSec || deco.hdSec || 5,
         imgs: (deco.heroImgs || []).map(x => ({ img: x.img, x: x.x ?? 50, y: x.y ?? 50 })).filter(x => x.img).concat(s.heroImg || deco.heroImg ? [{ img: s.heroImg || deco.heroImg, x: 50, y: 50 }] : []),
