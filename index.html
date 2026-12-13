@@ -20,6 +20,12 @@ img{max-width:100%}
 .topbar{display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:12px 4px;font:500 10.5px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
 .topbar a{text-decoration:none;cursor:pointer}
 .band-slot .side{margin:0 0 16px}
+html,body{overflow-x:clip}
+#band-foot{margin:24px 0 0}
+.band-slot .side.w-edge{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+#band-above .side.w-edge.w-top{margin-top:-44px}
+#band-foot .side.w-edge.w-bottom{margin-bottom:-70px}
+@media (max-width:720px){#band-above .side.w-edge.w-top{margin-top:-30px}#band-foot .side.w-edge.w-bottom{margin-bottom:-60px}}
 .side{position:relative}
 .hw-box iframe{display:block;width:100%;border:0;background:transparent}
 .hidden{display:none!important}
@@ -219,9 +225,13 @@ body.theme-cyber.catsh-list #catbar a.on::after{right:2px;bottom:2px;border-widt
 .own-btn:hover{border-color:var(--pri)}
 .bd-write{margin:0 0 14px}
 .pv-own{margin-left:auto;display:flex;gap:6px}.pv-own .own-btn{min-height:32px;padding:0 10px;font-size:12px}
-#own-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;display:flex;gap:4px;padding:6px;background:rgba(12,12,16,.88);border:1px solid rgba(255,255,255,.16);border-radius:999px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-#own-bar button,#own-bar label{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#fff;font:600 13px/40px 'Pretendard Variable',sans-serif;cursor:pointer}
-#own-bar button:hover,#own-bar label:hover{background:rgba(255,255,255,.12)}
+#own-bar{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:8px}
+#own-bar .ob-menu{display:none;flex-direction:column;gap:2px;padding:6px;background:rgba(12,12,16,.92);border:1px solid rgba(255,255,255,.16);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#own-bar.open .ob-menu{display:flex}
+#own-bar .ob-menu button,#own-bar .ob-menu label{min-height:38px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:#fff;font:600 13px/38px 'Pretendard Variable',sans-serif;cursor:pointer;text-align:left;white-space:nowrap}
+#bar-tog{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(12,12,16,.88);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+#own-bar.open #bar-tog{background:var(--pri,#f7b0cd);color:#111}
+#own-bar .ob-menu button:hover,#own-bar .ob-menu label:hover{background:rgba(255,255,255,.12)}
 .gdel{position:absolute;top:6px;left:6px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:12px}
 .ll-modal{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:5vh 12px}
 .ll-sheet{width:min(760px,100%);background:#fbfaf8;color:#222;padding:22px;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.4);font-family:'Pretendard Variable',sans-serif}
@@ -302,11 +312,11 @@ body.ll-editing .ed-drop-hint{display:block;font:700 10px 'IBM Plex Mono',monosp
 .ed-lift{display:none!important}
 .ed-ph{border:2px dashed var(--pri,#f7b0cd);border-radius:8px;margin-bottom:16px;background:rgba(255,255,255,.06)}
 .ed-ghost{position:fixed!important;left:0;top:0;z-index:500;pointer-events:none;opacity:.85;box-shadow:0 18px 40px rgba(0,0,0,.45);margin:0!important;max-height:220px;overflow:hidden}
-#edit-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;background:rgba(12,12,16,.92);border:1px solid rgba(255,255,255,.18);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35);color:#fff;font:600 13px 'Pretendard Variable',sans-serif;max-width:calc(100vw - 24px)}
+#edit-bar{position:fixed;right:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;background:rgba(12,12,16,.92);border:1px solid rgba(255,255,255,.18);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35);color:#fff;font:600 13px 'Pretendard Variable',sans-serif;max-width:calc(100vw - 24px)}
 #edit-bar .eb-t{opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #edit-bar button{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:inherit;cursor:pointer;white-space:nowrap}
 #edit-bar button.on{background:var(--pri,#f7b0cd);color:#111}
-#ed-float{position:fixed;left:50%;top:40px;transform:translateX(-50%);z-index:90;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:rgba(12,12,16,.85);border-radius:12px;color:#fff;font:12px 'Pretendard Variable',sans-serif;max-width:calc(100vw - 24px)}
+#ed-float{position:fixed;right:16px;top:40px;z-index:90;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:rgba(12,12,16,.85);border-radius:12px;color:#fff;font:12px 'Pretendard Variable',sans-serif;max-width:calc(100vw - 24px)}
 #ed-float button{min-height:32px;padding:0 10px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font:inherit}
 .aw-g{margin:16px 0 8px;font:700 12px 'Pretendard Variable',sans-serif;color:#b04a78}
 .aw-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}

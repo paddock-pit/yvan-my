@@ -140,7 +140,7 @@ function widget(w, i){
   const el = document.createElement('div'); el.dataset.wi = i;
   if (w.t === 'html'){
     const p = prepWidget(w);
-    el.className = 'side sw-html w-bare w-html' + (w.flush ? ' w-flush' : '') + (w.edge ? ' w-edge' : '') + (w.bottom ? ' w-bottom' : '');
+    el.className = 'side sw-html w-bare w-html' + (w.flush ? ' w-flush' : '') + (w.edge ? ' w-edge' : '') + (w.top ? ' w-top' : '') + (w.bottom ? ' w-bottom' : '');
     const box = document.createElement('div'); box.className = 'hw-box'; el.appendChild(box);
     if (p.iframe){
       const f = document.createElement('iframe');
@@ -382,8 +382,10 @@ function ownerBar(){
   $('#own-bar')?.remove();
   if (!isOwner) return;
   const bar = document.createElement('div'); bar.id = 'own-bar';
-  bar.innerHTML = '<button type="button" data-write="' + esc(D.cats[0]) + '">＋ 글</button><button type="button" id="bar-gal">＋ 사진</button><button type="button" id="bar-edit">위젯 편집</button><button type="button" id="bar-deco">꾸미기</button><button type="button" id="bar-backup">백업</button><button type="button" id="bar-imp">불러오기</button><button type="button" id="bar-new">＋ 새 홈</button>';
+  bar.innerHTML = '<button type="button" id="bar-tog" aria-label="주인 메뉴 열기">✎</button><div class="ob-menu"><button type="button" data-write="' + esc(D.cats[0]) + '">＋ 글</button><button type="button" id="bar-gal">＋ 사진</button><button type="button" id="bar-edit">위젯 편집</button><button type="button" id="bar-deco">꾸미기</button><button type="button" id="bar-backup">백업</button><button type="button" id="bar-imp">불러오기</button><button type="button" id="bar-new">＋ 새 홈</button></div>';
   document.body.appendChild(bar);
+  $('#bar-tog').onclick = () => bar.classList.toggle('open');
+  bar.querySelector('.ob-menu').addEventListener('click', e => { if (e.target.closest('button,label')) bar.classList.remove('open'); });
   $('#bar-gal').onclick = () => openEditor(null, null, 'gal');
   $('#bar-deco').onclick = openDeco;
   $('#bar-edit').onclick = startEdit;
