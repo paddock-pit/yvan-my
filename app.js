@@ -602,7 +602,7 @@ async function importLovelog(files){
   if (!Object.keys(modes).length) modes.a = swap({ name: 'A', css: deco.customCss || '', side: deco.side || [], homeName: deco.homeName || 'HOME', galName: deco.galName || 'GALLERY', enterImg: deco.enterImg || '', enterText: deco.enterText || '' });
   const cats = [...new Set((bk.posts || []).map(p => p.cat).filter(Boolean))].sort();
   log('꾸미기 저장 중…');
-  await updateDoc(doc(db, 'homes', HANDLE), { modes, def: deco.modes?.def || 'a', cats: cats.length ? cats : ['DIARY'], gateBtn: deco.gateBtn || 'ENTER' });
+  await updateDoc(doc(db, 'homes', HANDLE), { modes, def: deco.modes?.def || 'a', cats: cats.length ? cats : ['DIARY'], gateBtn: deco.gateBtn || 'ENTER', gate: { off: !!deco.gateOff, color: deco.gateColor || '', btnC: deco.gateBtnC || '', grad: deco.gateGrad !== false, font: deco.gateFont || '' } });
   let i = 0;
   for (const p of bk.posts || []){
     log('글 옮기는 중… ' + (++i) + ' / ' + bk.posts.length);
@@ -654,9 +654,15 @@ window.addEventListener('hashchange', route);
 
 function gate(){
   let seen = false; try{ seen = sessionStorage.getItem('ll-gate-' + HANDLE) === '1'; }catch(e){}
-  const M = D.modes[mode];
-  if (seen || !M.enterImg) return;
-  $('#enter-cover').style.backgroundImage = 'url("' + M.enterImg + '")';
+  const M = D.modes[mode], G = D.gate || {};
+  if (seen || G.off || !(M.enterImg || M.enterText)) return;
+  const pri = M.pri || M.col || '#888', bg = M.bgC || '#0b0b0d';
+  $('#enter-cover').style.backgroundImage = M.enterImg ? 'url("' + M.enterImg + '")' : 'none';
+  $('#enter-cover').style.filter = M.enterImg ? '' : 'none';
+  $('#view-gate').style.background = bg;
+  $('#enter-over').style.background = M.enterImg ? '' : (G.grad !== false ? 'radial-gradient(120% 90% at 50% 110%,' + pri + '66,transparent 60%),linear-gradient(180deg,' + bg + ',color-mix(in srgb,' + bg + ' 70%,' + pri + '))' : 'none');
+  const vg = $('#view-gate'); vg.style.setProperty('--gc', G.color || '#fff'); vg.style.setProperty('--gb', G.btnC || G.color || '#fff');
+  if (G.font) vg.style.fontFamily = G.font;
   $('#gate-name').textContent = D.name;
   $('#enter-text').textContent = M.enterText || '';
   $('#gate-go').textContent = D.gateBtn || 'ENTER';
