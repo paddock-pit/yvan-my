@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Love Lap</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500;600&family=Share+Tech+Mono&display=swap">
 <style id="base-css">
 body{--pri:#9a9aa2;--bg:#08080a;--card:#111114;--line:color-mix(in srgb,var(--pri) 45%,transparent);--tx:#eeeef0;--body:#d6d6da;--muted:#9a9aa2;--ink:#f4f4f6}
 /* 이반 홈 기본색 */
@@ -197,6 +197,19 @@ body.wr-open{overflow:hidden}
 .head .dday{position:absolute;right:24px;bottom:18px;text-align:right}
 body[data-view=import] .head{display:none!important}
 @media(max-width:640px){.head{min-height:min(var(--headH,210px),210px)}}
+
+/* ── 러브로그 메뉴(카테고리) 모양 ── */
+body[class*="catsh-"] #catbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+body[class*="catsh-"] #catbar a{position:relative;font:9.5px 'IBM Plex Mono',monospace;letter-spacing:.22em;text-indent:.22em;color:var(--body);border:1px solid var(--line);border-radius:999px;padding:8px 18px;background:var(--card)}
+body[class*="catsh-"] #catbar a.on,body[class*="catsh-"] #catbar a:hover{background:var(--pri);border-color:var(--pri);color:#111}
+body.catsh-list #catbar,body.catsh-text #catbar{gap:0}
+body.catsh-list #catbar a,body.catsh-text #catbar a{background:transparent;border:0;border-radius:0;padding:8px 16px}
+body.catsh-list #catbar a.on,body.catsh-list #catbar a:hover,body.catsh-text #catbar a.on,body.catsh-text #catbar a:hover{background:transparent;color:var(--pri)}
+body.theme-cyber #catbar a{font-family:'Share Tech Mono','IBM Plex Mono',monospace;color:#bfeaf2;font-size:11px}
+body.theme-cyber.catsh-list #catbar a.on{color:var(--pri);text-shadow:0 0 6px color-mix(in srgb,var(--pri) 50%,transparent)}
+body.theme-cyber.catsh-list #catbar a.on::before,body.theme-cyber.catsh-list #catbar a.on::after{content:"";position:absolute;width:8px;height:8px;border:0 solid var(--pri)}
+body.theme-cyber.catsh-list #catbar a.on::before{left:2px;top:2px;border-width:2px 0 0 2px}
+body.theme-cyber.catsh-list #catbar a.on::after{right:2px;bottom:2px;border-width:0 2px 2px 0}
 </style>
 <style id="user-css"></style>
 <style id="widget-css"></style>

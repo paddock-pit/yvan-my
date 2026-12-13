@@ -217,6 +217,9 @@ function renderHead(M){
   bp.style.setProperty('--dim', ((M.bgDim ?? 34) / 100).toFixed(2));
   $('#bg-html').innerHTML = M.bgHtml || '';
   document.body.classList.add('h-' + HANDLE);
+  // 러브로그 테마·메뉴 모양 (새로 불러온 홈만)
+  [...document.body.classList].filter(c => /^(theme|catsh)-/.test(c)).forEach(c => document.body.classList.remove(c));
+  if (M.theme) document.body.classList.add('theme-' + M.theme, 'catsh-' + (M.catShape || 'pill'));
   const pri = M.pri || (HANDLE === 'yvanstadel' ? '' : M.col) || '';
   if (pri) document.body.style.setProperty('--pri', pri); else document.body.style.removeProperty('--pri');
   if (M.bgC) document.body.style.setProperty('--bg', M.bgC); else document.body.style.removeProperty('--bg');
@@ -592,7 +595,8 @@ async function importLovelog(files){
       head: { mode: s.headMode || deco.headMode || 'none', h: s.headH || deco.headH || 380, sec: s.hdSec || deco.hdSec || 5,
         imgs: (deco.heroImgs || []).map(x => ({ img: x.img, x: x.x ?? 50, y: x.y ?? 50 })).filter(x => x.img).concat(s.heroImg || deco.heroImg ? [{ img: s.heroImg || deco.heroImg, x: 50, y: 50 }] : []),
         over: deco.hdOver || '', name: deco.hdName === false ? '' : (deco.name || ''), sub: deco.hdSub === false ? '' : (deco.sub || '') },
-      bgImg: s.bgImg || '', bgHtml: s.bgHtml || '', bgDim: s.bgDim ?? 34, pri: s.priColor || '', bgC: s.bgC || ''
+      bgImg: s.bgImg || '', bgHtml: s.bgHtml || '', bgDim: s.bgDim ?? 34, pri: s.priColor || '', bgC: s.bgC || '',
+      theme: s.theme || deco.theme || 'default', catShape: s.catShape || deco.catShape || 'pill'
     });
   }
   if (!Object.keys(modes).length) modes.a = swap({ name: 'A', css: deco.customCss || '', side: deco.side || [], homeName: deco.homeName || 'HOME', galName: deco.galName || 'GALLERY', enterImg: deco.enterImg || '', enterText: deco.enterText || '' });
