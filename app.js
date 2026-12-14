@@ -160,21 +160,28 @@ const firstTouch = e => {
 // 위젯 높이를 기억해 둬요: 편집·꾸미기로 다시 그릴 때 잠깐 작아져서 아래 칸이 헤더를 덮는 걸 막아요
 let HMEM = {}; try{ HMEM = JSON.parse(localStorage.getItem('ll-hmem-' + HANDLE) || '{}') || {}; }catch(e){}
 function fitFrame(f){
-  // 사파리는 iframe 문서를 다시 쓰는 경우가 있어서, 같은 문서여도 높이는 매번 다시 재요
+  // 러브로그와 같은 방법: 높이를 0으로 줄였다가 내용 높이를 재요 (사파리도 정확해요)
   try{
-    const d = f.contentDocument; if (!d || !d.body) return;
-    const set = () => { try{
-      const dd = f.contentDocument; if (!dd || !dd.body) return;
-      const h = Math.max(dd.documentElement.scrollHeight, dd.body.scrollHeight, Math.ceil(dd.body.getBoundingClientRect().bottom));
-      if (h <= 150 && f._hk && HMEM[f._hk] > 150) return;   // 사파리가 아직 다 못 그렸을 때 재는 작은 값은 무시해요
-      if (h > 0 && f.style.height !== h + 'px'){ f.style.height = h + 'px'; if (f._hk && h > 150){ HMEM[f._hk] = h; try{ localStorage.setItem('ll-hmem-' + HANDLE, JSON.stringify(HMEM)); }catch(e){} } }
+    const d = f.contentDocument; if (!d || !d.documentElement) return;
+    const save = h => { if (f._hk && h > 150){ HMEM[f._hk] = h; try{ localStorage.setItem('ll-hmem-' + HANDLE, JSON.stringify(HMEM)); }catch(e){} } };
+    const fit = () => { try{
+      const dd = f.contentDocument; if (!dd || !dd.documentElement) return;
+      const prev = f.style.height; f.style.height = '0px';
+      const h = Math.max(dd.documentElement.scrollHeight, dd.body ? dd.body.scrollHeight : 0) + 2;
+      if (h <= 10){ f.style.height = prev; return; }
+      f.style.height = h + 'px'; save(h);
     }catch(e){} };
-    set(); setTimeout(set, 300); setTimeout(set, 1200); setTimeout(set, 3000);
+    const grow = () => { try{
+      const dd = f.contentDocument; if (!dd || !dd.documentElement) return;
+      const h = Math.max(dd.documentElement.scrollHeight, dd.body ? dd.body.scrollHeight : 0) + 2;
+      if (h - (parseFloat(f.style.height) || 0) > 4){ f.style.height = h + 'px'; save(h); }
+    }catch(e){} };
+    fit(); setTimeout(fit, 300); setTimeout(fit, 1200); setTimeout(fit, 3000);
     if (f._fitDoc === d) return;
     f._fitDoc = d;
-    if (window.ResizeObserver) new ResizeObserver(set).observe(d.documentElement);
-    if (d.fonts && d.fonts.ready) d.fonts.ready.then(set);
-    d.querySelectorAll('img').forEach(im => { if (!im.complete) im.addEventListener('load', set); });
+    if (window.ResizeObserver && d.body) new ResizeObserver(grow).observe(d.body);
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(fit);
+    d.querySelectorAll('img').forEach(im => { if (!im.complete) im.addEventListener('load', fit); });
   }catch(e){}
 }
 function widget(w, i){
@@ -188,7 +195,7 @@ function widget(w, i){
       const f = document.createElement('iframe');
       f.setAttribute('sandbox', 'allow-same-origin allow-popups');
       f._hk = mode + ':' + (w.wi ?? i) + ':' + (w.html || '').length; if (HMEM[f._hk]) f.style.height = HMEM[f._hk] + 'px';
-      f.srcdoc = '<!doctype html><meta charset="utf-8"><base target="_blank">' + p.html;
+      f.srcdoc = '<!doctype html><meta charset="utf-8"><base target="_blank"><style>html,body{margin:0;overflow:hidden}</style>' + p.html;
       f.addEventListener('load', () => fitFrame(f)); box.appendChild(f);
       // 다시 그릴 때 load 신호를 놓치는 경우가 있어서, 잠깐씩 다시 확인해요
       [60, 400, 1200, 3000, 6000].forEach(ms => setTimeout(() => { const d = f.contentDocument; if (d && d.readyState === 'complete' && d.body && d.body.childNodes.length) fitFrame(f); }, ms));
