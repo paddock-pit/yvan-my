@@ -158,12 +158,20 @@ const firstTouch = e => {
 };
 ['pointerdown', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, firstTouch, { capture: true }));
 function fitFrame(f){
+  // 사파리는 iframe 문서를 다시 쓰는 경우가 있어서, 같은 문서여도 높이는 매번 다시 재요
   try{
-    const d = f.contentDocument; if (!d || !d.body || f._fitDoc === d) return;
+    const d = f.contentDocument; if (!d || !d.body) return;
+    const set = () => { try{
+      const dd = f.contentDocument; if (!dd || !dd.body) return;
+      const h = Math.max(dd.documentElement.scrollHeight, dd.body.scrollHeight, Math.ceil(dd.body.getBoundingClientRect().bottom));
+      if (h > 0 && f.style.height !== h + 'px') f.style.height = h + 'px';
+    }catch(e){} };
+    set(); setTimeout(set, 300); setTimeout(set, 1200); setTimeout(set, 3000);
+    if (f._fitDoc === d) return;
     f._fitDoc = d;
-    const set = () => { f.style.height = Math.ceil(d.documentElement.scrollHeight) + 'px'; };
-    set(); setTimeout(set, 300); setTimeout(set, 1200);
-    if (window.ResizeObserver) new ResizeObserver(set).observe(d.body);
+    if (window.ResizeObserver) new ResizeObserver(set).observe(d.documentElement);
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(set);
+    d.querySelectorAll('img').forEach(im => { if (!im.complete) im.addEventListener('load', set); });
   }catch(e){}
 }
 function widget(w, i){
@@ -179,7 +187,7 @@ function widget(w, i){
       f.srcdoc = '<!doctype html><meta charset="utf-8"><base target="_blank">' + p.html;
       f.addEventListener('load', () => fitFrame(f)); box.appendChild(f);
       // 다시 그릴 때 load 신호를 놓치는 경우가 있어서, 잠깐씩 다시 확인해요
-      [60, 400, 1200, 3000].forEach(ms => setTimeout(() => { const d = f.contentDocument; if (d && d.readyState === 'complete' && d.body && d.body.childNodes.length) fitFrame(f); }, ms));
+      [60, 400, 1200, 3000, 6000].forEach(ms => setTimeout(() => { const d = f.contentDocument; if (d && d.readyState === 'complete' && d.body && d.body.childNodes.length) fitFrame(f); }, ms));
     } else {
       box.innerHTML = '<div class="hw-in hw-' + esc(w.id) + '">' + p.html + '</div>';
       el.dataset.css = p.css;
