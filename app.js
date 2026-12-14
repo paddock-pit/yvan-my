@@ -534,7 +534,9 @@ function openEditor(p, cat, startTab){
     dirty = true; drawFiles(); e.target.value = '';
   };
   m.addEventListener('change', meta); meta(); drawFiles();
-  $('#ed-cat', m).addEventListener('change', drawFiles);
+  $('#ed-cat', m).addEventListener('change', () => { drawFiles(); $('#ed-pop', m).hidden = true; if (!$('#ed-files', m).hidden) $('#ed-files', m).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  // 발행 설정 창 밖을 누르면 닫혀요 (첨부파일 칸을 가리지 않게)
+  m.addEventListener('pointerdown', e => { const pop = $('#ed-pop', m); if (!pop.hidden && !e.target.closest('#ed-pop, #ed-pubbtn')) pop.hidden = true; });
   $('#ed-pubbtn', m).onclick = () => { const pop = $('#ed-pop', m); pop.hidden = !pop.hidden; };
   m.querySelectorAll('[data-wt]').forEach(b => b.onclick = () => {
     tab = b.dataset.wt; m.querySelectorAll('[data-wt]').forEach(x => x.classList.toggle('on', x === b));
