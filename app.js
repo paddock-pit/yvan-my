@@ -296,6 +296,7 @@ function renderMode(){
   const wcss = [];
   (M.side || []).forEach((w, i) => {
     const el = widget(w, i); if (!el) return;
+    if (w.area && !M.autoFlow) el.style.setProperty('grid-area', w.area, 'important');
     if (el.dataset.css){ wcss.push(el.dataset.css); delete el.dataset.css; }
     if (w.band === 'above') $('#band-above').appendChild(el);
     else if (w.band === 'foot') $('#band-foot').appendChild(el);
@@ -723,6 +724,26 @@ function addWidget(){
     if (['letter', 'notice', 'bgm', 'html'].includes(t)) widgetSettings(D.modes[mode].side.length - 1);
   });
 }
+// 러브로그 디자인처럼 칸 이름(grid-area)으로 자리를 정한 홈이면, 그 칸 중에서 위젯 자리를 고를 수 있어요
+function gridSpots(){
+  const g = $('#home-grid'); if (!g) return [];
+  const raw = getComputedStyle(g).gridTemplateAreas; if (!raw || raw === 'none') return [];
+  const rows = (raw.match(/"[^"]*"/g) || []).map(r => r.slice(1, -1).trim().split(/\s+/));
+  const seen = {}, out = [];
+  rows.forEach((r, ri) => r.forEach((n, ci) => {
+    if (n === '.' || seen[n]) return; seen[n] = 1;
+    const v = rows.length < 2 ? '' : ri === 0 ? '위' : ri === rows.length - 1 ? '아래' : '가운데';
+    const span = r.filter(x => x === n).length;
+    const h = span >= r.length ? '한 줄 전체' : ci === 0 ? '왼쪽' : ci + span >= r.length ? '오른쪽' : '가운데';
+    out.push({ n, label: (v ? v + ' · ' : '') + h + ' (' + n + ')' });
+  }));
+  return out;
+}
+const spotSelect = (cur, attr) => {
+  const sp = gridSpots(); if (!sp.length) return '';
+  return '<label class="ll-f">자리 (디자인 칸)<select ' + attr + '><option value="">자동 · 빈 곳에 들어가요</option>' + sp.map(s => '<option value="' + esc(s.n) + '"' + (cur === s.n ? ' selected' : '') + '>' + esc(s.label) + '</option>').join('') + '</select></label><p class="dc-tip" style="margin:-4px 0 8px">같은 칸을 고르면 배너끼리는 위아래로 쌓이고, 다른 위젯은 겹쳐요.</p>';
+};
+
 function widgetSettings(i){
   const w = D.modes[mode].side[i]; if (!w) return;
   const f = (k, label, v, type) => '<label class="ll-f">' + label + (type === 'area'
@@ -737,6 +758,7 @@ function widgetSettings(i){
   else if (w.t === 'html') body = f('note', '위젯 이름 (나만 보여요)', w.note) + '<label class="ll-f">HTML<textarea data-k="html" spellcheck="false" style="min-height:260px">' + esc(w.html || '') + '</textarea></label>';
   else if (w.t === 'banner'){ openDeco('banner'); return; }
   else body = f('label', '위젯 이름', w.label);
+  body += spotSelect(w.area || '', 'data-k="area"');
   const m = modal('<h2>' + esc(WNAME[w.t] || w.t) + ' 위젯</h2>' + body + '<div class="ll-act"><button type="button" class="ll-cancel">닫기</button><button type="button" class="ll-save">적용</button></div>');
   $('.ll-cancel', m).onclick = () => m.remove();
   $('.ll-save', m).onclick = () => {
@@ -769,6 +791,7 @@ function openDeco(startTab){
   const body = $('#dc-body', m);
   const bannerBox = (w, i) => '<div class="dc-banner" data-bi="' + i + '"><div class="dc-bhead"><label class="ll-f">배너 위젯 이름<input data-blabel value="' + esc(w.label || '') + '"></label>' +
     '<label class="ll-f">위치<select data-bcol><option value="l"' + (w.col === 'l' ? ' selected' : '') + '>왼쪽</option><option value="c"' + (w.col === 'c' ? ' selected' : '') + '>가운데</option><option value="r"' + (w.col !== 'l' && w.col !== 'c' ? ' selected' : '') + '>오른쪽</option></select></label>' +
+    spotSelect(w.area || '', 'data-barea') +
     '<button type="button" class="dc-x" data-bdel aria-label="배너 위젯 지우기">위젯 지우기</button></div>' +
     '<div class="dc-items">' + (w.items || []).map((it, j) => '<div class="dc-item" data-ii="' + j + '">' +
       (it.img ? '<img src="' + esc(it.img) + '" alt="">' : '<span class="dc-noimg">' + esc(it.name || it.h || '글자 배너') + '</span>') +
@@ -796,7 +819,7 @@ function openDeco(startTab){
     m.querySelectorAll('textarea[data-wi]').forEach(t => { side[+t.dataset.wi].html = t.value; });
     m.querySelectorAll('.dc-banner:not(.dc-bgm)').forEach(b => {
       const w = side[+b.dataset.bi];
-      w.label = $('[data-blabel]', b).value; w.col = $('[data-bcol]', b).value;
+      w.label = $('[data-blabel]', b).value; w.col = $('[data-bcol]', b).value; const ba = $('[data-barea]', b); if (ba) w.area = ba.value;
       b.querySelectorAll('.dc-item').forEach(r => {
         const it = w.items[+r.dataset.ii]; it.url = $('[data-iurl]', r).value.trim();
         const n = $('[data-iname]', r); if (n){ it.name = n.value; if (!it.h) it.h = ''; }
