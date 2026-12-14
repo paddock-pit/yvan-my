@@ -157,6 +157,8 @@ const firstTouch = e => {
   if (!(e.target.closest && e.target.closest('.bgm-btn'))) autoBgm();
 };
 ['pointerdown', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, firstTouch, { capture: true }));
+// 위젯 높이를 기억해 둬요: 편집·꾸미기로 다시 그릴 때 잠깐 작아져서 아래 칸이 헤더를 덮는 걸 막아요
+let HMEM = {}; try{ HMEM = JSON.parse(localStorage.getItem('ll-hmem-' + HANDLE) || '{}') || {}; }catch(e){}
 function fitFrame(f){
   // 사파리는 iframe 문서를 다시 쓰는 경우가 있어서, 같은 문서여도 높이는 매번 다시 재요
   try{
@@ -164,7 +166,8 @@ function fitFrame(f){
     const set = () => { try{
       const dd = f.contentDocument; if (!dd || !dd.body) return;
       const h = Math.max(dd.documentElement.scrollHeight, dd.body.scrollHeight, Math.ceil(dd.body.getBoundingClientRect().bottom));
-      if (h > 0 && f.style.height !== h + 'px') f.style.height = h + 'px';
+      if (h <= 150 && f._hk && HMEM[f._hk] > 150) return;   // 사파리가 아직 다 못 그렸을 때 재는 작은 값은 무시해요
+      if (h > 0 && f.style.height !== h + 'px'){ f.style.height = h + 'px'; if (f._hk && h > 150){ HMEM[f._hk] = h; try{ localStorage.setItem('ll-hmem-' + HANDLE, JSON.stringify(HMEM)); }catch(e){} } }
     }catch(e){} };
     set(); setTimeout(set, 300); setTimeout(set, 1200); setTimeout(set, 3000);
     if (f._fitDoc === d) return;
@@ -184,6 +187,7 @@ function widget(w, i){
     if (p.iframe){
       const f = document.createElement('iframe');
       f.setAttribute('sandbox', 'allow-same-origin allow-popups');
+      f._hk = mode + ':' + (w.wi ?? i) + ':' + (w.html || '').length; if (HMEM[f._hk]) f.style.height = HMEM[f._hk] + 'px';
       f.srcdoc = '<!doctype html><meta charset="utf-8"><base target="_blank">' + p.html;
       f.addEventListener('load', () => fitFrame(f)); box.appendChild(f);
       // 다시 그릴 때 load 신호를 놓치는 경우가 있어서, 잠깐씩 다시 확인해요
