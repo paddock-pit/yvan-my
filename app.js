@@ -70,6 +70,35 @@ async function uploadImage(file){
   return getDownloadURL(r);
 }
 
+// 배너 게시판 첨부파일: 움짤(gif)은 그대로, 나머지는 같은 형식으로 다시 그려 숨은 정보를 지워요
+const isFileCat = c => /배너|banner/i.test(c || '');
+async function uploadAttach(file){
+  let blob = file, type = file.type || 'image/png';
+  if (type !== 'image/gif'){
+    try{
+      const bmp = await createImageBitmap(file);
+      const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+      c.getContext('2d').drawImage(bmp, 0, 0);
+      const t = type === 'image/jpeg' ? 'image/jpeg' : type === 'image/webp' ? 'image/webp' : 'image/png';
+      blob = await new Promise(r => c.toBlob(r, t, 0.95)); type = t;
+    }catch(e){ blob = file; }
+  }
+  const ext = { 'image/gif': 'gif', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[type] || 'png';
+  const r = sRef(st, 'homes/' + HANDLE + '/files/' + newId() + '.' + ext);
+  await uploadBytes(r, blob, { contentType: type });
+  const name = (file.name || 'banner').replace(/\.[^.]+$/, '') + '.' + ext;
+  return { name, url: await getDownloadURL(r), type, size: blob.size };
+}
+const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
+async function downloadAttach(f){
+  try{
+    const b = await (await fetch(f.url)).blob();
+    const u = URL.createObjectURL(b), a = document.createElement('a');
+    a.href = u; a.download = f.name || 'banner'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+  }catch(e){ window.open(f.url, '_blank'); }
+}
+
 /* ───────── 불러오기 ───────── */
 async function load(){
   const hs = await getDoc(doc(db, 'homes', HANDLE));
@@ -352,6 +381,11 @@ function renderGalleryStrip(){
   const more = $('#gal-more'); if (more) more.onclick = () => location.hash = '#/gal';
 }
 
+function filesHtml(p){
+  const fs = p.files || []; if (!fs.length) return '';
+  return '<div class="pv-files"><div class="pf-h">⬇ 첨부파일 <span>' + fs.length + '</span></div>' + fs.map((f, i) =>
+    '<div class="pf-it"><img src="' + esc(f.url) + '" alt="" loading="lazy" draggable="false"><div class="pf-n"><b>' + esc(f.name) + '</b><span>' + fmtSize(f.size || 0) + '</span></div><button type="button" class="pf-dl" data-dl="' + i + '">다운로드</button></div>').join('') + '</div>';
+}
 async function route(){
   if (!D) return;
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
@@ -366,7 +400,8 @@ async function route(){
     $('#view-post').innerHTML = '<a class="pv-back" href="#/c/' + encodeURIComponent(p.cat) + '">‹ BACK</a><div class="side"><div class="pv-meta"><span class="pc-cat">' + esc(p.cat) + '</span><span>' + esc(p.date) + '</span>' +
       (isOwner ? '<span class="pv-own"><button type="button" class="own-btn" data-edit="' + esc(p.id) + '">✎ 수정</button><button type="button" class="own-btn" data-del="' + esc(p.id) + '">삭제</button></span>' : '') +
       '</div><h1 class="pv-title">' + esc(p.title) + '</h1>' + (p.sub ? '<p class="pv-sub">' + esc(p.sub) + '</p>' : '') +
-      (hidden ? '<p class="pv-lock">🔒 주인만 볼 수 있는 글이에요.</p>' : '<div class="pv-body">' + body + '</div>') + '</div>';
+      (hidden ? '<p class="pv-lock">🔒 주인만 볼 수 있는 글이에요.</p>' : '<div class="pv-body">' + body + '</div>' + filesHtml(p)) + '</div>';
+    $('#view-post').querySelectorAll('[data-dl]').forEach(b => b.onclick = () => downloadAttach((p.files || [])[+b.dataset.dl]));
     return;
   }
   if (h.startsWith('c/')){ const c = h.slice(2); setOn(c); show('board'); renderBoard(c, D.posts.filter(p => p.cat === c), c); return; }
@@ -465,6 +500,8 @@ function openEditor(p, cat, startTab){
         '<button type="button" id="ed-link" title="링크">🔗</button>' + tb('formatBlock', '❝', '인용', 'BLOCKQUOTE') + tb('insertHorizontalRule', '—', '구분선') +
       '</div>' +
       '<div id="ed-body" class="wr-body" contenteditable="true" data-ph="본문 — 여기에 이야기를 적어 주세요"></div>' +
+      '<div class="wr-files" id="ed-files" hidden><div class="wr-fh"><b>📎 첨부파일</b><span>배너 게시판 전용 · 방문자가 다운로드 버튼으로 저장할 수 있어요 (이미지·움짤, 10MB까지)</span>' +
+        '<label class="wr-fadd">＋ 파일 추가<input type="file" accept="image/*" multiple hidden id="ed-fin"></label></div><div class="wr-flist" id="ed-flist"></div></div>' +
     '</section>' +
     /* 갤러리 */
     '<section class="wr-gal" hidden>' +
@@ -485,7 +522,19 @@ function openEditor(p, cat, startTab){
     $('#ed-meta', m).innerHTML = '<b>' + esc($('#ed-cat', m).value) + '</b> · ' + (pr ? '비공개' : lk ? '비밀글' : '공개') + ' · ' + esc(p.date || today()) + (pn ? ' · 📌 고정' : ''); };
   const markEmpty = () => body.classList.toggle('empty', !body.textContent.trim() && !body.querySelector('img'));
   m.addEventListener('input', () => { dirty = true; $('#ed-state', m).textContent = '● 저장 전 · 고치는 중'; markEmpty(); });
-  m.addEventListener('change', meta); meta();
+  let files = (p.files || []).slice();
+  const drawFiles = () => {
+    $('#ed-files', m).hidden = !(isFileCat($('#ed-cat', m).value) || files.length);
+    $('#ed-flist', m).innerHTML = files.map((f, i) => '<div class="wr-fit"><img src="' + esc(f.url) + '" alt=""><span>' + esc(f.name) + ' · ' + fmtSize(f.size || 0) + '</span><button type="button" data-frm="' + i + '" aria-label="빼기">✕</button></div>').join('') || '<p class="wr-fnone">아직 첨부한 파일이 없어요.</p>';
+    $('#ed-flist', m).querySelectorAll('[data-frm]').forEach(b => b.onclick = () => { files.splice(+b.dataset.frm, 1); dirty = true; drawFiles(); });
+  };
+  $('#ed-fin', m).onchange = async e => {
+    const fs = [...e.target.files]; if (!fs.length) return; toast('파일 올리는 중…');
+    for (const f of fs){ if (f.size > 10 * 1024 * 1024){ toast(f.name + ' — 10MB가 넘어요'); continue; } try{ files.push(await uploadAttach(f)); }catch(err){ toast('못 올렸어요: ' + f.name); } }
+    dirty = true; drawFiles(); e.target.value = '';
+  };
+  m.addEventListener('change', meta); meta(); drawFiles();
+  $('#ed-cat', m).addEventListener('change', drawFiles);
   $('#ed-pubbtn', m).onclick = () => { const pop = $('#ed-pop', m); pop.hidden = !pop.hidden; };
   m.querySelectorAll('[data-wt]').forEach(b => b.onclick = () => {
     tab = b.dataset.wt; m.querySelectorAll('[data-wt]').forEach(x => x.classList.toggle('on', x === b));
@@ -524,7 +573,7 @@ function openEditor(p, cat, startTab){
     const locked = $('#ed-lock', m).checked, priv = $('#ed-priv', m).checked;
     const id = isNew ? newId() : p.id;
     const data = { title, sub: $('#ed-sub', m).value.trim(), cat: $('#ed-cat', m).value, date: isNew ? today() : p.date, at: isNew ? Date.now() : (p.at || Date.now()),
-      pinned: $('#ed-pin', m).checked, feat: $('#ed-feat', m).checked, priv, locked, excerpt: locked || priv ? '' : text.slice(0, 120), body: locked ? '' : html };
+      pinned: $('#ed-pin', m).checked, feat: $('#ed-feat', m).checked, priv, locked, excerpt: locked || priv ? '' : text.slice(0, 120), body: locked ? '' : html, files };
     $('.ll-save', m).disabled = true; $('#ed-state', m).textContent = '● 저장하는 중…';
     await setDoc(doc(db, 'homes', HANDLE, 'posts', id), data);
     if (locked) await setDoc(doc(db, 'homes', HANDLE, 'locked', id), { body: html });
