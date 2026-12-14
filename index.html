@@ -17,7 +17,7 @@ body.h-yvanstadel.mode-b{--bg:#dcd6e4;--card:#eeeaf3;--line:#cbc2d8;--tx:#4a4456
 a{color:inherit}
 img{max-width:100%}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px 140px}
-.topbar{display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:12px 4px;font:500 10.5px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+.topbar{position:relative;z-index:40;text-shadow:0 1px 3px rgba(0,0,0,.6);display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:12px 4px;font:500 10.5px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
 .topbar a{text-decoration:none;cursor:pointer}
 .band-slot .side{margin:0 0 16px}
 html,body{overflow-x:clip}
@@ -316,7 +316,7 @@ body.ll-editing .ed-drop-hint{display:block;font:700 10px 'IBM Plex Mono',monosp
 #edit-bar .eb-t{opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #edit-bar button{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:inherit;cursor:pointer;white-space:nowrap}
 #edit-bar button.on{background:var(--pri,#f7b0cd);color:#111}
-#ed-float{position:fixed;right:16px;top:40px;z-index:90;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:rgba(12,12,16,.85);border-radius:12px;color:#fff;font:12px 'Pretendard Variable',sans-serif;max-width:calc(100vw - 24px)}
+#ed-float{position:fixed;right:16px;top:auto;bottom:78px;z-index:90;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:rgba(12,12,16,.85);border-radius:12px;color:#fff;font:12px 'Pretendard Variable',sans-serif;max-width:calc(100vw - 24px)}
 #ed-float button{min-height:32px;padding:0 10px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font:inherit}
 .aw-g{margin:16px 0 8px;font:700 12px 'Pretendard Variable',sans-serif;color:#b04a78}
 .aw-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
