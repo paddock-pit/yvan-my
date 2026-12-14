@@ -108,9 +108,10 @@ body.mode-b .pc-cat{background:none;color:var(--pri);border:1px solid var(--line
 #lightbox{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
 #lightbox img{max-width:94vw;max-height:92vh}
 /* 대문 */
-#view-gate{position:fixed;inset:0;z-index:200;overflow:hidden;background:#0b0b0d;display:flex;align-items:center;justify-content:center}
-#enter-cover{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.6)}
-#enter-over{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.55))}
+#view-gate{position:fixed;inset:0;z-index:200;overflow:hidden;background:var(--gbg,#0b0b0d);display:flex;align-items:center;justify-content:center}
+#enter-cover{position:absolute;inset:0;background-size:cover;background-position:center;background-image:var(--gimg,none);filter:brightness(.6)}
+#enter-shade{position:absolute;inset:0;background:var(--gshade,linear-gradient(transparent 40%,rgba(0,0,0,.55)))}
+#enter-over{margin:0;font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;opacity:.8}#enter-over:empty{display:none}
 .enter-box{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;color:var(--gc,#fff);padding:0 24px}
 #gate-name{font:600 12px/1 'IBM Plex Mono',monospace;letter-spacing:.3em}
 #enter-text{margin:0;font-size:28px;line-height:1.3}
@@ -333,8 +334,9 @@ body.ll-autoflow #view-page #home-grid .side,body.ll-autoflow #view-page #home-g
 </head>
 <body class="loading">
 <div id="view-gate" class="hidden">
-  <div id="enter-cover"></div><div id="enter-over"></div>
+  <div id="enter-cover" class="enter-cover"></div><div id="enter-shade"></div>
   <div class="enter-box">
+    <p id="enter-over" class="enter-over"></p>
     <div id="gate-name"></div>
     <p id="enter-text"></p>
     <button type="button" id="gate-go"></button>

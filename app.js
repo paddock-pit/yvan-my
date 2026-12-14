@@ -902,10 +902,13 @@ function gate(){
   const M = D.modes[mode], G = D.gate || {};
   if (seen || G.off || !(M.enterImg || M.enterText)) return;
   const pri = M.pri || M.col || '#888', bg = M.bgC || '#0b0b0d';
-  $('#enter-cover').style.backgroundImage = M.enterImg ? 'url("' + M.enterImg + '")' : 'none';
-  $('#enter-cover').style.filter = M.enterImg ? '' : 'none';
-  $('#view-gate').style.background = bg;
-  $('#enter-over').style.background = M.enterImg ? '' : (G.grad !== false ? 'radial-gradient(120% 90% at 50% 110%,' + pri + '66,transparent 60%),linear-gradient(180deg,' + bg + ',color-mix(in srgb,' + bg + ' 70%,' + pri + '))' : 'none');
+  const vg0 = $('#view-gate');
+  // 인라인 대신 CSS 변수로 넣어서, 꾸미기(사용자 CSS)가 있으면 그게 이기게 해요
+  vg0.style.setProperty('--gimg', M.enterImg ? 'url("' + M.enterImg + '")' : 'none');
+  $('#enter-cover').style.filter = '';
+  vg0.style.setProperty('--gbg', bg);
+  vg0.style.setProperty('--gshade', M.enterImg ? 'linear-gradient(transparent 40%,rgba(0,0,0,.55))' : (G.grad !== false ? 'radial-gradient(120% 90% at 50% 110%,' + pri + '66,transparent 60%),linear-gradient(180deg,' + bg + ',color-mix(in srgb,' + bg + ' 70%,' + pri + '))' : 'none'));
+  $('#enter-over').textContent = D.gateTag != null ? D.gateTag : '@' + String(HANDLE).toUpperCase();
   const vg = $('#view-gate'); vg.style.setProperty('--gc', G.color || '#fff'); vg.style.setProperty('--gb', G.btnC || G.color || '#fff');
   if (G.font) vg.style.fontFamily = G.font;
   $('#gate-name').textContent = D.name;
@@ -930,6 +933,9 @@ onAuthStateChanged(auth, async u => {
   if (first){
     const saved = store.get('ll-mode-' + HANDLE);
     mode = D.modes[saved] ? saved : (D.modes[D.def] ? D.def : 'a');
+    // 들어올 때마다 A/B 테마 중 하나를 랜덤으로 (꾸미기에서 켠 홈만)
+    let seenG = false; try{ seenG = sessionStorage.getItem('ll-gate-' + HANDLE) === '1'; }catch(e){}
+    if (D.rndMode && !seenG && D.modes.a && D.modes.b) mode = Math.random() < .5 ? 'a' : 'b';
   }
   renderMode(); ownerBar();
   if (first) gate();
