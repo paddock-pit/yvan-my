@@ -125,12 +125,13 @@ let ac = null;
 function beep(kind, vol){
   try{
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
     const t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
     const v = Math.max(0, Math.min(1, (vol ?? 40) / 100)) * .35;
     const osc = (type, f1, f2, dur, start = 0) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f1, t + start); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + start + dur); o.connect(g); o.start(t + start); o.stop(t + start + dur); };
     const noise = (dur, hp = 1000) => { const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const s = ac.createBufferSource(); s.buffer = b; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; s.connect(f); f.connect(g); s.start(t); };
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + .25);
-    ({ click: () => noise(.03, 2000), key: () => { noise(.04, 1200); osc('square', 180, 0, .02); }, tap: () => osc('sine', 520, 380, .08), beep: () => osc('square', 1200, 0, .07),
+    ({ click: () => { noise(.012, 2600); osc('square', 2400, 0, .006); setTimeout(() => { noise(.01, 3200); }, 70); }, key: () => { noise(.04, 1200); osc('square', 180, 0, .02); }, tap: () => osc('sine', 520, 380, .08), beep: () => osc('square', 1200, 0, .07),
       pop: () => osc('sine', 300, 900, .07), reload: () => { noise(.05, 600); setTimeout(() => noise(.04, 1800), 90); }, shutter: () => { noise(.03, 3000); setTimeout(() => noise(.05, 1500), 60); },
       '8bit': () => { osc('square', 660, 0, .05); osc('square', 990, 0, .06, .05); }, gb: () => osc('square', 1320, 0, .04), glass: () => { osc('sine', 2093, 0, .25); osc('sine', 3136, 0, .18); },
       drop: () => osc('sine', 1400, 400, .12) })[kind]?.();
