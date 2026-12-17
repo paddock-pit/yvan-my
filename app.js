@@ -3,6 +3,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, addDoc, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
+import * as X from './extras.js?v=1218a';
 
 const C = window.LL_CONFIG;
 const app = initializeApp(C.firebase);
@@ -63,8 +64,18 @@ async function cleanImage(file){
   const blob = await new Promise(r => c.toBlob(r, 'image/webp', 0.9));
   return { blob, ext: 'webp' };   // 다시 그려서 저장하면 파일 안의 프롬프트·작가 태그가 사라져요
 }
-async function uploadImage(file){
-  const { blob, ext } = await cleanImage(file);
+// 작은 그림(픽셀펫·스티커·파비콘): 투명 배경과 픽셀이 깨지지 않게 PNG로, 같은 크기로 다시 그려요
+async function cleanSmall(file){
+  if (file.type === 'image/gif') return { blob: file, ext: 'gif' };
+  const bmp = await createImageBitmap(file);
+  const max = 640, s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = s < 1; g.drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  return { blob, ext: 'png' };
+}
+async function uploadImage(file, kind){
+  const { blob, ext } = kind === 'small' ? await cleanSmall(file) : await cleanImage(file);
   const r = sRef(st, 'homes/' + HANDLE + '/' + newId() + '.' + ext);
   await uploadBytes(r, blob, { contentType: blob.type || file.type });
   return getDownloadURL(r);
@@ -331,6 +342,7 @@ function renderMode(){
     sw.setAttribute('aria-label', (O.name || '') + ' 테마로 전환');
   } else sw.hidden = true;
   renderCatbar(); route();
+  X.initPets(M); X.applyFavicon(D);
   if (editing) decorateEdit();
 }
 
@@ -363,6 +375,7 @@ function renderHead(M){
   const pri = M.pri || (HANDLE === 'yvanstadel' ? '' : M.col) || '';
   if (pri) document.body.style.setProperty('--pri', pri); else document.body.style.removeProperty('--pri');
   if (M.bgC) document.body.style.setProperty('--bg', M.bgC); else document.body.style.removeProperty('--bg');
+  X.applyHead(M);
 }
 function renderCatbar(){
   const M = D.modes[mode];
@@ -409,6 +422,7 @@ function filesHtml(p){
 async function route(){
   if (!D) return;
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  if (!document.body.classList.contains('stk-editing')) X.renderStickers(D.modes[mode], { home: !h || h === '/' });
   window.scrollTo(0, 0);
   if (h.startsWith('p/')){
     const p = D.posts.find(x => x.id === h.slice(2));
@@ -435,6 +449,7 @@ async function route(){
     return;
   }
   setOn('home'); show('home'); renderGalleryStrip();
+  X.renderStickers(D.modes[mode], { home: true });
 }
 
 /* ───────── 주인 도구 ───────── */
@@ -788,11 +803,11 @@ function widgetSettings(i){
 
 /* 꾸미기: 모드별 CSS, 위젯 HTML, 배너 위젯을 바로 고쳐요 */
 function openDeco(startTab){
-  if (typeof startTab !== 'string') startTab = 'board';
+  if (typeof startTab !== 'string') startTab = 'head';
   const M = D.modes[mode];
   const side = JSON.parse(JSON.stringify(M.side || []));   // 저장 전까지는 복사본을 고쳐요
   const m = modal('<div class="dc-head"><h2>꾸미기</h2><span class="dc-mode">' + esc(M.name || mode.toUpperCase()) + ' 테마</span></div>' +
-    '<nav class="dc-tabs"><button type="button" data-tab="board" class="on">게시판</button><button type="button" data-tab="banner">배너</button><button type="button" data-tab="bgm">음악</button><button type="button" data-tab="widget">위젯</button><button type="button" data-tab="css">CSS</button></nav>' +
+    '<nav class="dc-tabs">' + X.TABS.map(([k, n]) => '<button type="button" data-tab="' + k + '">' + n + '</button>').join('') + '<button type="button" data-tab="board" class="on">게시판</button><button type="button" data-tab="banner">배너</button><button type="button" data-tab="bgm">음악</button><button type="button" data-tab="widget">위젯</button><button type="button" data-tab="css">CSS</button></nav>' +
     '<div id="dc-body"></div>' +
     '<div class="ll-act"><button type="button" class="ll-cancel">닫기</button><button type="button" class="ll-save">저장</button></div>');
   m.classList.add('ll-drawer');
@@ -810,7 +825,9 @@ function openDeco(startTab){
       (it.img ? '' : '<input data-iname placeholder="보일 이름" value="' + esc(it.name || it.h || '') + '">') +
       '<button type="button" class="dc-x" data-idel aria-label="배너 지우기">✕</button></div>').join('') + '</div>' +
     '<div class="dc-adds"><label class="own-btn">＋ 배너 이미지<input type="file" accept="image/*" multiple hidden data-iadd></label><button type="button" class="own-btn" data-itext>＋ 글자 배너</button></div></div>';
+  const xd = X.makeDraft(D, M);
   const draw = () => {
+    if (X.TABS.some(t => t[0] === tab)){ body.innerHTML = X.section(tab, xd); return; }
     const ws = side.map((w, i) => ({ w, i }));
     const sec = {
       board: '<p class="dc-tip">쉼표로 나눠서 적으면 그 순서대로 메뉴에 나와요.</p><label class="ll-f">게시판 이름<input id="dc-cats" value="' + esc(catsDraft) + '"></label>',
@@ -824,6 +841,7 @@ function openDeco(startTab){
   };
   let cssDraft = M.css || '', catsDraft = D.cats.join(', ');
   const sync = () => {   // 입력한 값을 복사본에 담아요
+    if (X.TABS.some(t => t[0] === tab)) X.sync(body, xd);
     const c = $('#dc-css', m); if (c) cssDraft = c.value;
     const k = $('#dc-cats', m); if (k) catsDraft = k.value;
     m.querySelectorAll('[data-gi]').forEach(g => { const w = side[+g.dataset.gi]; w.title = $('[data-gtitle]', g).value; w.sub = $('[data-gsub]', g).value; w.url = $('[data-gurl]', g).value.trim(); });
@@ -838,6 +856,29 @@ function openDeco(startTab){
     });
   };
   draw();
+  const saveAll = async () => {
+    sync();
+    const badUrl = side.find(w => w.t === 'bgm' && w.url && !ytId(w.url));
+    if (badUrl){ toast('유튜브 주소가 아닌 것 같아요. 다시 확인해 주세요'); return false; }
+    M.css = cssDraft; M.side = side;
+    const homeFields = X.commit(xd, D, M);
+    const cats = catsDraft.split(',').map(x => x.trim()).filter(Boolean);
+    if (cats.length) D.cats = cats;
+    await updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode]: M, cats: D.cats, ...homeFields });
+    return true;
+  };
+  X.bind(body, xd, () => { if (X.TABS.some(t => t[0] === tab)) draw(); }, {
+    upload: uploadImage, toast,
+    placeStickers: async () => {
+      if (!(await saveAll())) return;
+      m.remove(); location.hash = '#/'; renderMode();
+      X.editStickers(M, async list => {
+        M.stickers = list;
+        await updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode + '.stickers']: list });
+        toast('스티커 위치를 저장했어요'); renderMode();
+      });
+    }
+  });
   body.addEventListener('click', e => {
     const t = e.target;
     if (t.id === 'dc-newbgm'){ sync(); side.push({ t: 'bgm', col: 'r', title: '', url: '', style: 'f-pill' }); draw(); return; }
@@ -857,13 +898,7 @@ function openDeco(startTab){
   });
   $('.ll-cancel', m).onclick = () => m.remove();
   $('.ll-save', m).onclick = async () => {
-    sync();
-    const badUrl = side.find(w => w.t === 'bgm' && w.url && !ytId(w.url));
-    if (badUrl){ toast('유튜브 주소가 아닌 것 같아요. 다시 확인해 주세요'); return; }
-    M.css = cssDraft; M.side = side;
-    const cats = catsDraft.split(',').map(x => x.trim()).filter(Boolean);
-    if (cats.length) D.cats = cats;
-    await updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode]: M, cats: D.cats });
+    if (!(await saveAll())) return;
     bgmStop(); if (ytPre){ ytPre.remove(); ytPre = null; ytPreId = ''; }
     m.remove(); toast('꾸미기를 저장했어요'); renderMode();
   };
@@ -994,6 +1029,7 @@ function gate(){
   let seen = false; try{ seen = sessionStorage.getItem('ll-gate-' + HANDLE) === '1'; }catch(e){}
   const M = D.modes[mode], G = D.gate || {};
   if (seen || G.off || !(M.enterImg || M.enterText)) return;
+  if (G.skipPost && /^#\/?p\//.test(location.hash)) return;   // 글 주소로 바로 오면 대문 건너뛰기
   const pri = M.pri || M.col || '#888', bg = M.bgC || '#0b0b0d';
   const vg0 = $('#view-gate');
   // 인라인 대신 CSS 변수로 넣어서, 꾸미기(사용자 CSS)가 있으면 그게 이기게 해요
