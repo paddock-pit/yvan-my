@@ -76,6 +76,99 @@ body.ll-free .ed-tag .ed-grip{cursor:move}
 .fx-rs{display:none}
 body.ll-free.ll-editing .fx-rs{display:block;position:absolute;right:-9px;bottom:-9px;z-index:8;width:20px;height:20px;border-radius:50%;background:var(--pri,#f7b0cd);border:2px solid #111;cursor:nwse-resize;touch-action:none}
 body.ll-free.ll-editing .ed-w.fx-moving{opacity:.85;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+/* 화면별 위젯 */
+@media(max-width:760px){.w-vis-pc{display:none!important}}
+@media(min-width:761px){.w-vis-m{display:none!important}}
+/* ── 꾸미기 창 (러브로그와 같은 짜임) ── */
+.ll-modal.ld-wrap{padding:3vh 3vw;align-items:center;justify-content:center;background:rgba(10,10,12,.55);backdrop-filter:blur(3px)}
+.ld-wrap>.ll-sheet{width:min(1080px,100%);height:min(860px,94vh);max-height:none;padding:0;border-radius:18px;overflow:hidden;background:#1b1b1e;color:#e9e7e3;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.ld{display:grid;grid-template-columns:200px 1fr;height:100%;font-family:'Pretendard Variable',sans-serif}
+.ld-nav{display:flex;flex-direction:column;gap:2px;padding:26px 18px;border-right:1px solid #2c2c31;background:#18181b;overflow-y:auto}
+.ld-logo{display:flex;align-items:baseline;gap:8px;margin:0 0 22px}.ld-logo b{font-size:17px;letter-spacing:-.01em}.ld-logo span{font-size:12px;color:#8d8a85}
+.ld-modew{display:flex;flex-direction:column;gap:6px;margin:0 0 18px;font-size:11px;color:#8d8a85}
+.ld-modew select{padding:10px 12px;border:1px solid #34343a;border-radius:10px;background:#222226;color:#e9e7e3;font:600 13px 'Pretendard Variable',sans-serif}
+.ld-g{margin:16px 0 6px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.22em;color:#77746f}
+.ld-nav [data-page]{position:relative;text-align:left;padding:8px 6px;border:0;background:none;color:#cfccc6;font:500 14px 'Pretendard Variable',sans-serif;cursor:pointer;border-radius:8px}
+.ld-nav [data-page]:hover{background:#232327}
+.ld-nav [data-page].on{color:#fff;font-weight:700}
+.ld-nav [data-page].on::after{content:"";position:absolute;right:-19px;top:8px;bottom:8px;width:2px;background:#b9a6ff}
+.ld-nav [data-page].dim{opacity:.3}
+.ld-url{margin:auto 0 0;padding-top:16px;font-size:11px;color:#6f6c67;word-break:break-all}
+.ld-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.ld-top{display:flex;align-items:center;gap:10px;padding:14px 22px 0 34px;justify-content:flex-end}
+.ld-top input{width:min(300px,40%);padding:8px 4px;border:0;border-bottom:1px solid #3a3a40;background:transparent;color:#e9e7e3;font:13px 'Pretendard Variable',sans-serif;outline:0}
+.ld-onhome{padding:9px 14px;border:1px solid #3a3a40;border-radius:999px;background:#232327;color:#e9e7e3;font:600 12px 'Pretendard Variable',sans-serif;cursor:pointer}
+.ld-x{width:34px;height:34px;border:0;background:none;color:#aaa;font-size:18px;cursor:pointer}
+.ld-scroll{flex:1;overflow-y:auto;padding:10px 34px 30px}
+.ld #dc-body{padding:0;max-height:none;overflow:visible}
+.ld-h{margin:6px 0 18px;font:700 26px/1.2 'Pretendard Variable',sans-serif;letter-spacing:-.02em;color:#fff}
+.ld-sub,.ld-sub2{display:flex;gap:18px;border-bottom:1px solid #2c2c31;margin:0 0 20px}
+.ld-sub[hidden]{display:none}
+.ld-sub button,.ld-sub2 button{padding:0 0 10px;border:0;border-bottom:2px solid transparent;background:none;color:#8d8a85;font:600 13px 'Pretendard Variable',sans-serif;cursor:pointer}
+.ld-sub button.on,.ld-sub2 button.on{color:#fff;border-bottom-color:#b9a6ff}
+.ld-foot{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px 22px;border-top:1px solid #2c2c31;background:#18181b}
+.ld-dirty{font-size:12px;color:#b9a6ff}
+.ld-save{padding:10px 20px;border:1px solid #4a4a52;border-radius:999px;background:#232327;color:#fff;font:700 13px 'Pretendard Variable',sans-serif;cursor:pointer}
+.ld-save:hover{background:#b9a6ff;color:#111}
+.ld-sec{display:flex;align-items:center;gap:8px;margin:24px 0 10px;font:700 14px 'Pretendard Variable',sans-serif;color:#fff}
+.ld-sec:first-child{margin-top:0}
+.ld-sec::after{content:"";flex:1;height:1px;background:#2c2c31}
+.ld-sec i{font-style:normal;font-size:11px;padding:2px 8px;border-radius:99px;background:#2a2a2f;color:#aaa}.ld-sec span{font-weight:400;font-size:11px;color:#77746f;order:3}
+.ld-addw{width:100%;padding:14px;border:0;border-radius:12px;background:#26262b;color:#fff;font:700 14px 'Pretendard Variable',sans-serif;cursor:pointer}
+.ld-addw.on{border-radius:12px 12px 0 0}
+.ld-acc{border:1px solid #2c2c31;border-top:0;border-radius:0 0 12px 12px;padding:12px 16px 8px;background:#1f1f23}
+.ld-wq{width:100%;box-sizing:border-box;padding:10px 12px;margin:0 0 8px;border:1px solid #34343a;border-radius:10px;background:#18181b;color:#e9e7e3;font:14px 'Pretendard Variable',sans-serif}
+.ld-grp{border-bottom:1px solid #2a2a2f}.ld-grp:last-child{border-bottom:0}
+.ld-grp summary{padding:12px 2px;cursor:pointer;font:700 13px 'Pretendard Variable',sans-serif;color:#cfc2ff;list-style:none;display:flex;align-items:center;gap:8px}
+.ld-grp summary::-webkit-details-marker{display:none}.ld-grp summary::after{content:"▾";margin-left:auto;color:#77746f;font-size:11px}
+.ld-grp summary i{font-style:normal;font-size:11px;padding:1px 8px;border-radius:99px;background:#2a2a2f;color:#aaa}
+.ld-wit{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:9px 12px;border:0;border-radius:8px;background:none;color:#e9e7e3;cursor:pointer;text-align:left}
+.ld-wit:hover{background:#26262b}.ld-wit b{font-size:13.5px;font-weight:600}.ld-wit span{font-size:11.5px;color:#8d8a85;text-align:right}
+.ld-wr{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #26262a}
+.ld-wr>b{min-width:92px;font-size:13.5px}
+.ld-wr .ld-memo{flex:1;min-width:60px;padding:6px 10px;border:1px solid #2f2f34;border-radius:99px;background:#202024;color:#bdbab4;font:12px 'Pretendard Variable',sans-serif}
+.ld-wr select{padding:6px 8px;border:1px solid #34343a;border-radius:8px;background:#232327;color:#e9e7e3;font:12px 'Pretendard Variable',sans-serif}
+.ld-wr button{padding:6px 10px;border:0;border-radius:8px;background:none;color:#e9e7e3;font:600 12.5px 'Pretendard Variable',sans-serif;cursor:pointer}
+.ld-wr button:hover{background:#2a2a2f}.ld-wr button.ic{padding:6px 7px;color:#9c9993}.ld-wr button:disabled{opacity:.25}
+.ld-wr .mut{flex:1;font-size:12px;color:#8d8a85}
+.ld-setadd{display:flex;gap:8px;margin-top:10px}.ld-setadd input{flex:1;padding:10px 12px;border:1px solid #34343a;border-radius:10px;background:#202024;color:#e9e7e3;font:14px 'Pretendard Variable',sans-serif}
+.ld-setadd button{padding:0 16px;border:1px solid #3a3a40;border-radius:10px;background:#26262b;color:#fff;font:600 13px 'Pretendard Variable',sans-serif;cursor:pointer}
+.ld-back{margin:0 0 14px;padding:6px 12px;border:1px solid #3a3a40;border-radius:99px;background:none;color:#cfccc6;cursor:pointer;font:600 12px 'Pretendard Variable',sans-serif}
+.ld-stat{display:flex;gap:30px;margin:6px 0 16px}.ld-stat span{display:block;font:10px 'IBM Plex Mono',monospace;letter-spacing:.2em;color:#8d8a85}.ld-stat b{font:700 34px 'IBM Plex Mono',monospace;color:#fff}
+.ld-bars{display:flex;align-items:flex-end;gap:4px;height:90px;padding:6px;border:1px solid #2c2c31;border-radius:10px}.ld-bars i{flex:1;background:#b9a6ff;border-radius:3px 3px 0 0;min-height:3px}
+/* 꾸미기 창 안의 입력칸 — 어두운 바탕에 맞게 */
+.ld .dc-tip{color:#8d8a85}
+.ld .ll-f{color:#bdbab4}
+.ld .ll-f input,.ld .ll-f select,.ld .ll-f textarea,.ld .dc-code,.ld textarea{background:#202024;border-color:#34343a;color:#e9e7e3}
+.ld .own-btn,.ld .cm-ic,.ld .dx-seg button,.ld .dx-pal button,.ld .dc-add{background:#232327;color:#e9e7e3;border-color:#3a3a40}
+.ld .dx-seg button.on,.ld .cm-ic.on{background:#e9e7e3;color:#111;border-color:#e9e7e3}
+.ld .dx-sec{color:#fff;border-top-color:#2c2c31}.ld .dx-chk{color:#cfccc6}
+.ld .dx-img,.ld .dx-pet,.ld .dx-box,.ld .cm-row,.ld .dc-banner,.ld .dc-item{background:#202024;border-color:#2f2f34;color:#e9e7e3}
+.ld .cm-row.fixed{background:#1d1d21}.ld .cm-row.sub{background:#1f1f23}
+.ld .cm-row input.cm-n,.ld .cm-row select,.ld .cm-more input[type=text],.ld .dc-item input{background:#18181b;border-color:#34343a;color:#e9e7e3}
+.ld .cm-more,.ld .cm-tag{color:#8d8a85}
+.ld .dx-img .ctl{color:#8d8a85}
+@media(max-width:760px){
+  .ll-modal.ld-wrap{padding:0}
+  .ld-wrap>.ll-sheet{height:100%;border-radius:0}
+  .ld{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .ld-nav{flex-direction:row;align-items:center;gap:4px;padding:10px 12px;overflow-x:auto;border-right:0;border-bottom:1px solid #2c2c31}
+  .ld-logo,.ld-g,.ld-url{display:none}
+  .ld-modew{margin:0;flex:none}.ld-modew select{padding:7px 8px}
+  .ld-modew{font-size:0}
+  .ld-nav [data-page]{flex:none;white-space:nowrap;font-size:13px;padding:8px 10px}
+  .ld-nav [data-page].on{background:#2a2a2f}.ld-nav [data-page].on::after{display:none}
+  .ld-top{padding:10px 12px 0}.ld-top input{width:auto;flex:1}.ld-onhome{display:none}
+  .ld-scroll{padding:8px 16px 24px}
+  .ld-wr{flex-wrap:wrap}.ld-wr>b{min-width:0}
+}
+.ld-wrap ~ .ll-modal>.ll-sheet{background:#1f1f23;color:#e9e7e3;border:1px solid #2f2f34}
+.ld-wrap ~ .ll-modal h2{color:#fff}
+.ld-wrap ~ .ll-modal .ll-f{color:#bdbab4}
+.ld-wrap ~ .ll-modal .ll-f input,.ld-wrap ~ .ll-modal .ll-f select,.ld-wrap ~ .ll-modal .ll-f textarea{background:#18181b;border-color:#34343a;color:#e9e7e3}
+.ld-wrap ~ .ll-modal .own-btn,.ld-wrap ~ .ll-modal .dc-add,.ld-wrap ~ .ll-modal .ll-cancel{background:#232327;color:#e9e7e3;border-color:#3a3a40}
+.ld-wrap ~ .ll-modal .wf-row{background:#202024;border-color:#2f2f34}.ld-wrap ~ .ll-modal .wf-row .wf-x,.ld-wrap ~ .ll-modal .wf-row .wf-up{background:#2a2a2f;color:#ddd}
+.ld-wrap ~ .ll-modal .dx-sec{color:#fff;border-top-color:#2c2c31}.ld-wrap ~ .ll-modal .dx-chk,.ld-wrap ~ .ll-modal .ll-q{color:#cfccc6}
 /* 헤더 글씨 자리 · 덮개 · 꽉 찬 폭 */
 .head.ht-cc{align-items:center}.head.ht-cc .in{text-align:center}
 .head.ht-cb .in{text-align:center}
@@ -565,8 +658,9 @@ export function commit(X, D, M){
   D.dualOff = !Q.on; D.rndMode = Q.def === 'rnd'; D.timeMode = { ...Q.tm, on: Q.def === 'time' };
   if (/^[ab]$/.test(Q.def)) D.def = Q.def;
   D.swPos = Q.swPos; D.swY = Q.swY;
+  if (X.name) D.name = X.name;
   D.gate = X.gate; D.gateBtn = X.gateBtn || 'ENTER'; D.gateTag = X.gateTag ? X.gateTag : null; D.fav = X.fav || '';
-  return { gate: D.gate, gateBtn: D.gateBtn, gateTag: D.gateTag, fav: D.fav, modes: D.modes, dualOff: D.dualOff, rndMode: D.rndMode, timeMode: D.timeMode, def: D.def || 'a', swPos: D.swPos, swY: D.swY };
+  return { name: D.name, gate: D.gate, gateBtn: D.gateBtn, gateTag: D.gateTag, fav: D.fav, modes: D.modes, dualOff: D.dualOff, rndMode: D.rndMode, timeMode: D.timeMode, def: D.def || 'a', swPos: D.swPos, swY: D.swY };
 }
 
 

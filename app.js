@@ -3,7 +3,9 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, addDoc, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
-import * as X from './extras.js?v=1218b';
+import * as X from './extras.js?v=1218c';
+import * as W from './widgets.js?v=1218c';
+import * as K from './cats.js?v=1218c';
 
 const C = window.LL_CONFIG;
 const app = initializeApp(C.firebase);
@@ -129,6 +131,12 @@ async function lockedBody(id){
 }
 
 /* ───────── 화면 그리기 ───────── */
+// 홈에서 바로 고치는 위젯(투두 체크 · 해빗 · 달력 · 일기)이 쓰는 도구
+let wSaveT = null;
+function wctx(){
+  return { isOwner, handle: HANDLE, toast,
+    save(){ if (editing) return; clearTimeout(wSaveT); wSaveT = setTimeout(() => updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode + '.side']: D.modes[mode].side }).catch(e => { console.error(e); toast('저장을 못 했어요'); }), 600); } };
+}
 function ytId(u){ const m = String(u || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/); return m ? m[1] : ''; }
 // 음악: 홈을 열 때 유튜브 플레이어를 미리 숨겨서 띄워두고, 첫 터치 순간 바로 재생해요
 let ytPre = null, ytPreId = '', ytLoaded = false;
@@ -199,6 +207,7 @@ function fitFrame(f){
 function widget(w, i){
   // data-wi는 러브로그 CSS가 위치를 정할 때 쓰는 번호라, 지우거나 옮겨도 바뀌지 않게 따로 저장해요
   const el = document.createElement('div'); el.dataset.wi = w.wi ?? i; el.dataset.ix = i;
+  if (W.renders(w.t)) return W.render(w, el, wctx());
   if (w.t === 'html'){
     const p = prepWidget(w);
     el.className = 'side sw-html w-bare w-html' + (w.flush ? ' w-flush' : '') + (w.edge ? ' w-edge' : '') + (w.top ? ' w-top' : '') + (w.bottom ? ' w-bottom' : '');
@@ -319,6 +328,7 @@ function renderMode(){
   const wcss = [];
   (M.side || []).forEach((w, i) => {
     const el = widget(w, i); if (!el) return;
+    if (w.vis) el.classList.add('w-vis-' + w.vis);
     if (w.area && !M.autoFlow) el.style.setProperty('grid-area', w.area, 'important');
     if (el.dataset.css){ wcss.push(el.dataset.css); delete el.dataset.css; }
     if (w.band === 'above') $('#band-above').appendChild(el);
@@ -379,18 +389,18 @@ function renderHead(M){
   if (M.bgC) document.body.style.setProperty('--bg', M.bgC); else document.body.style.removeProperty('--bg');
   X.applyHead(M); X.applyLook(M);
 }
-function renderCatbar(){
+let catCur = 'home';
+function renderCatbar(cur){
+  if (cur != null) catCur = cur;
   const M = D.modes[mode];
-  const items = [['home', M.homeName || 'GRID'], ...D.cats.map(c => [c, c]), ['__gal', M.galName || 'GALLERY']];
-  items.splice(2, 0, items.pop());
-  items.push(['recent', 'ALL']);
-  $('#catbar').innerHTML = items.map(([k, l]) => '<a data-c="' + esc(k) + '">' + esc(l) + '</a>').join('');
-  $('#catbar').querySelectorAll('a').forEach(a => a.onclick = () => {
+  const bar = $('#catbar');
+  bar.innerHTML = K.catbarItems(D, M, catCur); bar.classList.add('sub-open');
+  bar.querySelectorAll('a').forEach(a => { a.classList.toggle('on', a.dataset.c === catCur); a.onclick = () => {
     const c = a.dataset.c;
     location.hash = c === 'home' ? '#/' : c === '__gal' ? '#/gal' : c === 'recent' ? '#/all' : '#/c/' + encodeURIComponent(c);
-  });
+  }; });
 }
-const setOn = key => $('#catbar').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.c === key));
+const setOn = key => renderCatbar(key);
 const show = which => { document.body.dataset.view = which; };
 
 function cardHtml(p){
@@ -403,7 +413,7 @@ function renderBoard(title, list, cat){
   const sorted = list.slice().sort((a, b) => (!!b.pinned - !!a.pinned) || String(b.date).localeCompare(a.date) || (b.at || 0) - (a.at || 0));
   $('#board main').innerHTML = '<div class="bd-head"><h2>' + esc(title) + '</h2><span>' + sorted.length + ' LAPS</span></div>' +
     (isOwner ? '<button type="button" class="own-btn bd-write" data-write="' + esc(cat || D.cats[0]) + '">＋ 글쓰기</button>' : '') +
-    (sorted.length ? '<div class="post-list">' + sorted.map(cardHtml).join('') + '</div>' : '<p class="empty">아직 글이 없어요.</p>');
+    (() => { const b = K.boardList(D, cat, sorted, cardHtml); return b.desc + (sorted.length ? b.html : '<p class="empty">아직 글이 없어요.</p>'); })();
 }
 function galItem(x){
   return '<a data-img="' + esc(x.img) + '"><img src="' + esc(x.img) + '" alt="" loading="lazy" draggable="false">' + (x.priv ? '<i class="gpriv">🔏</i>' : '') +
@@ -440,8 +450,8 @@ async function route(){
     $('#view-post').querySelectorAll('[data-dl]').forEach(b => b.onclick = () => downloadAttach((p.files || [])[+b.dataset.dl]));
     return;
   }
-  if (h.startsWith('c/')){ const c = h.slice(2); setOn(c); show('board'); renderBoard(c, D.posts.filter(p => p.cat === c), c); return; }
-  if (h === 'all'){ setOn('recent'); show('board'); renderBoard('ALL LAPS', D.posts); return; }
+  if (h.startsWith('c/')){ const c = h.slice(2), fam = K.familyOf(D, c); setOn(c); show('board'); renderBoard(c, D.posts.filter(p => fam.includes(p.cat)), c); return; }
+  if (h === 'all'){ setOn('recent'); show('board'); renderBoard((D.tabs && D.tabs.allName) || 'ALL LAPS', D.posts); return; }
   if (h === 'gal'){
     setOn('__gal'); show('board');
     $('#board main').innerHTML = '<div class="bd-head"><h2>' + esc(D.modes[mode].galName || 'GALLERY') + '</h2><span>' + D.gallery.length + ' SHOTS</span></div>' +
@@ -645,13 +655,14 @@ function confirmBox(msg){
 }
 
 /* ───────── 위젯 편집: 홈 화면에서 바로 끌어서 옮기고, 추가·수정·삭제 ───────── */
-const WCAT = [
+const WCAT_OLD = [
   ['기간 한정', [['letter', '편지함', '정한 날짜·시간에 열리는 편지']]],
   ['글 · 탐색', [['menu', '메뉴', '홈·갤러리·카테고리 세로 목록'], ['category', '카테고리', '카테고리와 글 수'], ['search', '검색', '글 제목·내용 찾기'],
     ['mag', '최신글', '고정글 + 최신 5개'], ['pinned', '고정글', '맨 위 고정한 글 모음'], ['star', '대표글', '「대표글」을 켠 글 모음'], ['notice', '공지', '제목 + 내용 고정 카드']]],
   ['꾸밈 · 연결', [['bgm', '음악', '유튜브 노래'], ['banner', '배너', '이웃·링크 배너 모음'], ['html', '직접 쓰기 (HTML)', 'HTML을 직접 넣는 칸']]]
 ];
-const WNAME = Object.fromEntries(WCAT.flatMap(g => g[1].map(x => [x[0], x[1]])));
+const WCAT = W.CATALOG;
+const WNAME = { ...Object.fromEntries(WCAT_OLD.flatMap(g => g[1].map(x => [x[0], x[1]]))), ...W.NAMES };
 function startEdit(){
   (D.modes[mode].side || []).forEach((w, i) => { if (w.wi == null) w.wi = i; });
   editSnap = JSON.parse(JSON.stringify(D.modes[mode].side || []));
@@ -757,10 +768,11 @@ function addWidget(){
       : t === 'banner' ? { ...base, label: 'BANNERS', items: [] }
       : t === 'bgm' ? { ...base, title: '', url: '', style: 'f-pill' }
       : t === 'html' ? { ...base, note: '직접 쓰기', html: '<div style="padding:16px">여기에 HTML</div>' }
+      : W.has(t) ? { ...base, ...W.defaults(t) }
       : base;
     (D.modes[mode].side = D.modes[mode].side || []).push(w);
     m.remove(); renderMode();
-    if (['letter', 'notice', 'bgm', 'html'].includes(t)) widgetSettings(D.modes[mode].side.length - 1);
+    if (['letter', 'notice', 'bgm', 'html'].includes(t) || (W.has(t) && !['cnt', 'clock'].includes(t))) widgetSettings(D.modes[mode].side.length - 1);
   });
 }
 // 러브로그 디자인처럼 칸 이름(grid-area)으로 자리를 정한 홈이면, 그 칸 중에서 위젯 자리를 고를 수 있어요
@@ -783,8 +795,10 @@ const spotSelect = (cur, attr) => {
   return '<label class="ll-f">자리 (디자인 칸)<select ' + attr + '><option value="">자동 · 빈 곳에 들어가요</option>' + sp.map(s => '<option value="' + esc(s.n) + '"' + (cur === s.n ? ' selected' : '') + '>' + esc(s.label) + '</option>').join('') + '</select></label><p class="dc-tip" style="margin:-4px 0 8px">같은 칸을 고르면 배너끼리는 위아래로 쌓이고, 다른 위젯은 겹쳐요.</p>';
 };
 
-function widgetSettings(i){
-  const w = D.modes[mode].side[i]; if (!w) return;
+function widgetSettings(i, arr, after){
+  const list = arr || D.modes[mode].side, w = list[i]; if (!w) return;
+  if (W.has(w.t) && W.settings(w, { upload: f => uploadImage(f), toast, modal, spot: c => spotSelect(c, 'data-k="area"'),
+    done: nw => { list[i] = nw; if (after) return after(); renderMode(); if (!editing) updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode + '.side']: D.modes[mode].side }).then(() => toast('저장했어요')); } })) return;
   const f = (k, label, v, type) => '<label class="ll-f">' + label + (type === 'area'
     ? '<textarea data-k="' + k + '" style="min-height:120px;font:15px/1.6 \'Pretendard Variable\',sans-serif">' + esc(v || '') + '</textarea>'
     : '<input data-k="' + k + '" type="' + (type || 'text') + '" value="' + esc(v || '') + '">') + '</label>';
@@ -809,6 +823,7 @@ function widgetSettings(i){
       w[k] = v;
     });
     if (w.t === 'bgm' && w.url && !ytId(w.url)){ toast('유튜브 주소가 아닌 것 같아요'); return; }
+    if (after){ m.remove(); return after(); }
     m.remove(); renderMode();
     if (!editing) updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode + '.side']: D.modes[mode].side }).then(() => toast('저장했어요'));
   };
@@ -819,14 +834,46 @@ function openDeco(startTab){
   if (typeof startTab !== 'string') startTab = 'head';
   const M = D.modes[mode];
   const side = JSON.parse(JSON.stringify(M.side || []));   // 저장 전까지는 복사본을 고쳐요
-  const m = modal('<div class="dc-head"><h2>꾸미기</h2><span class="dc-mode">' + esc(M.name || mode.toUpperCase()) + ' 테마</span></div>' +
-    '<nav class="dc-tabs">' + X.TABS.map(([k, n]) => '<button type="button" data-tab="' + k + '">' + n + '</button>').join('') + '<button type="button" data-tab="board" class="on">게시판</button><button type="button" data-tab="banner">배너</button><button type="button" data-tab="bgm">음악</button><button type="button" data-tab="widget">위젯</button><button type="button" data-tab="css">CSS</button></nav>' +
-    '<div id="dc-body"></div>' +
-    '<div class="ll-act"><button type="button" class="ll-cancel">닫기</button><button type="button" class="ll-save">저장</button></div>');
-  m.classList.add('ll-drawer');
-  let tab = startTab;
-  m.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
-  m.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { sync(); tab = b.dataset.tab; m.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  const NAV = [['HOME', [['info', '기본 정보'], ['widgets', '위젯 구성'], ['board', '카테고리']]],
+    ['DESIGN', [['theme', '테마 · 레이아웃'], ['bg', '배경'], ['dual', '듀얼 테마'], ['stk', '스티커']]],
+    ['MANAGE', [['act', '활동'], ['manage', '관리']]]];
+  const SUBS = { info: [['head', '헤더 사진'], ['gate', '입장 화면 · 아이콘']], theme: [['look', '색 · 글씨 · 모양'], ['css', '커스텀 CSS']] };
+  const KW = { info: '헤더 사진 입장 대문 파비콘 아이콘 홈 이름', widgets: '위젯 음악 bgm 배너 html 달력 시계 프로필 투두 날씨', board: '카테고리 메뉴 탭 게시판',
+    theme: '색 글씨 폰트 글꼴 css 모양 메뉴 테두리 둥글기 폭', bg: '배경 사진 무늬 덮개', dual: '듀얼 a b 테마 버튼 시간', stk: '스티커 펫 픽셀', act: '방문자 도장 활동', manage: '백업 불러오기 새 홈 러브로그' };
+  const pageOf = t => Object.keys(SUBS).find(p => SUBS[p].some(s => s[0] === t)) || (['banner', 'bgm', 'widget'].includes(t) ? 'widgets' : t);
+  const otherMode = D.modes.b ? (mode === 'a' ? 'b' : 'a') : null;
+  const m = modal('<div class="ld"><aside class="ld-nav"><div class="ld-logo"><b>Love Lap</b><span>꾸미기</span></div>' +
+    '<label class="ld-modew">편집할 모드<select id="ld-mode">' + Object.keys(D.modes).sort().map(k => '<option value="' + k + '"' + (k === mode ? ' selected' : '') + '>● ' + esc(D.modes[k].name || k.toUpperCase()) + ' · ' + k.toUpperCase() + '</option>').join('') + '</select></label>' +
+    NAV.map(([g, items]) => '<p class="ld-g">' + g + '</p>' + items.map(([k, n]) => '<button type="button" data-page="' + k + '">' + n + '</button>').join('')).join('') +
+    '<p class="ld-url">' + esc(location.host + (HOST_HOME ? '' : '/?h=' + HANDLE)) + '</p></aside>' +
+    '<section class="ld-main"><div class="ld-top"><input id="ld-find" placeholder="⌕ 설정 찾기 — 예: 커서, 헤더, 글자색" autocomplete="off"><button type="button" class="ld-onhome" id="ld-onhome">홈 위에서 꾸미기</button><button type="button" class="ld-x ll-cancel" aria-label="닫기">✕</button></div>' +
+    '<div class="ld-scroll"><h1 class="ld-h" id="ld-h"></h1><nav class="ld-sub" id="ld-sub"></nav><div id="dc-body"></div></div>' +
+    '<footer class="ld-foot"><span class="ld-dirty" id="ld-dirty"></span><button type="button" class="ll-save ld-save">● 저장</button></footer></section></div>');
+  m.classList.add('ld-wrap');
+  let tab = startTab, page = pageOf(tab), dirty = false;
+  const paintNav = () => {
+    m.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === page));
+    $('#ld-h', m).textContent = (NAV.flatMap(g => g[1]).find(x => x[0] === page) || ['', ''])[1];
+    const subs = SUBS[page];
+    $('#ld-sub', m).innerHTML = subs ? subs.map(([k, n]) => '<button type="button" data-sub="' + k + '"' + (k === tab ? ' class="on"' : '') + '>' + n + '</button>').join('') : '';
+    $('#ld-sub', m).hidden = !subs;
+  };
+  const go = (p, t) => { sync(); page = p; tab = t || (SUBS[p] ? SUBS[p][0][0] : p); paintNav(); draw(); $('.ld-scroll', m).scrollTop = 0; };
+  m.querySelectorAll('[data-page]').forEach(b => b.onclick = () => go(b.dataset.page));
+  $('#ld-sub', m).addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) go(page, b.dataset.sub); });
+  $('#ld-find', m).addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase();
+    m.querySelectorAll('[data-page]').forEach(b => { const k = b.dataset.page; b.classList.toggle('dim', !!q && !(b.textContent + ' ' + KW[k]).toLowerCase().includes(q)); });
+  });
+  $('#ld-find', m).addEventListener('keydown', e => { if (e.key === 'Enter'){ const b = m.querySelector('[data-page]:not(.dim)'); if (b) go(b.dataset.page); } });
+  $('#ld-onhome', m).onclick = async () => { if (dirty && !(await confirmBox('저장 안 한 꾸미기가 있어요. 저장하지 않고 홈 위에서 꾸밀까요?'))) return; m.remove(); startEdit(); };
+  $('#ld-mode', m).onchange = async e => {
+    const v = e.target.value;
+    if (dirty && !(await confirmBox('저장 안 한 꾸미기가 있어요. 저장하지 않고 ' + esc(D.modes[v].name || v.toUpperCase()) + ' 테마로 넘어갈까요?'))){ e.target.value = mode; return; }
+    m.remove(); mode = v; store.set('ll-mode-' + HANDLE, mode); renderMode(); openDeco(tab);
+  };
+  m.addEventListener('input', () => { dirty = true; $('#ld-dirty', m).textContent = '● 저장 안 한 내용이 있어요'; });
+  m.addEventListener('change', () => { dirty = true; $('#ld-dirty', m).textContent = '● 저장 안 한 내용이 있어요'; });
   const body = $('#dc-body', m);
   const bannerBox = (w, i) => '<div class="dc-banner" data-bi="' + i + '"><div class="dc-bhead"><label class="ll-f">배너 위젯 이름<input data-blabel value="' + esc(w.label || '') + '"></label>' +
     '<label class="ll-f">위치<select data-bcol><option value="l"' + (w.col === 'l' ? ' selected' : '') + '>왼쪽</option><option value="c"' + (w.col === 'c' ? ' selected' : '') + '>가운데</option><option value="r"' + (w.col !== 'l' && w.col !== 'c' ? ' selected' : '') + '>오른쪽</option></select></label>' +
@@ -838,9 +885,48 @@ function openDeco(startTab){
       (it.img ? '' : '<input data-iname placeholder="보일 이름" value="' + esc(it.name || it.h || '') + '">') +
       '<button type="button" class="dc-x" data-idel aria-label="배너 지우기">✕</button></div>').join('') + '</div>' +
     '<div class="dc-adds"><label class="own-btn">＋ 배너 이미지<input type="file" accept="image/*" multiple hidden data-iadd></label><button type="button" class="own-btn" data-itext>＋ 글자 배너</button></div></div>';
-  const xd = X.makeDraft(D, M);
+  const xd = X.makeDraft(D, M), kd = K.makeDraft(D, M);
+  const sets = JSON.parse(JSON.stringify(M.sets || []));
+  let wAdd = false, wq = '';
+  const VIS = [['', '모든 화면'], ['pc', 'PC만'], ['m', '모바일만']];
+  const widgetsPage = () => {
+    const back = '';
+    const add = '<div class="ld-sec">사이드 위젯</div><button type="button" class="ld-addw' + (wAdd ? ' on' : '') + '" data-wadd>＋ 위젯 추가</button>' +
+      (wAdd ? '<div class="ld-acc"><input class="ld-wq" data-wq placeholder="⌕ 위젯 찾기 — 예: 달력, 프로필" value="' + esc(wq) + '">' +
+        WCAT.map(([g, items], gi) => { const its = items.filter(([t, n, d]) => !wq || (n + ' ' + d).toLowerCase().includes(wq.toLowerCase())); if (!its.length) return '';
+          return '<details class="ld-grp"' + (gi < 2 || wq ? ' open' : '') + '><summary>' + esc(g) + ' <i>' + its.length + '</i></summary>' + its.map(([t, n, d]) => '<button type="button" class="ld-wit" data-wt="' + t + '"><b>' + esc(n) + '</b><span>' + esc(d) + '</span></button>').join('') + '</details>'; }).join('') + '</div>' : '');
+    const list = '<div class="ld-sec">켜둔 위젯 <i>' + side.length + '</i><span>위에서부터 순서대로 보입니다</span></div>' +
+      side.map((w, i) => '<div class="ld-wr" data-wr="' + i + '"><b>' + esc(WNAME[w.t] || w.t) + (w.t === 'banner' ? ' (' + (w.items || []).length + ')' : '') + '</b>' +
+        '<input class="ld-memo" data-wmemo="' + i + '" value="' + esc(w.note || w.label || w.title || '') + '" placeholder="메모 (나만 보여요)">' +
+        '<select data-wvis="' + i + '">' + VIS.map(([v, n]) => '<option value="' + v + '"' + ((w.vis || '') === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
+        '<button type="button" data-wed="' + i + '">편집</button><button type="button" class="ic" data-wdup="' + i + '" title="복제">⧉</button>' +
+        '<button type="button" class="ic" data-wup="' + i + '" title="위로"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="ic" data-wdn="' + i + '" title="아래로"' + (i < side.length - 1 ? '' : ' disabled') + '>↓</button>' +
+        '<button type="button" class="ic" data-wdel="' + i + '" title="지우기">✕</button></div>').join('') + (side.length ? '' : '<p class="dc-tip">아직 위젯이 없어요. ＋ 위젯 추가로 넣어 보세요.</p>');
+    const setz = '<div class="ld-sec">위젯 구성 세트</div><p class="dc-tip">지금 위젯 구성을 이름 붙여 보관하고 나중에 갈아끼웁니다. 색·헤더는 그대로, 위젯 구성만 바뀝니다. 5개까지.</p>' +
+      sets.map((s, i) => '<div class="ld-wr"><b>' + esc(s.name) + '</b><span class="mut">위젯 ' + (s.side || []).length + '개</span><button type="button" data-setload="' + i + '">불러오기</button><button type="button" class="ic" data-setdel="' + i + '">✕</button></div>').join('') +
+      (sets.length < 5 ? '<div class="ld-setadd"><input data-setname placeholder="세트 이름 (예: 겨울)"><button type="button" data-setsave>＋ 지금 구성 저장</button></div>' : '');
+    return back + '<nav class="ld-sub2"><button type="button" data-wtab="w" class="' + (wtab === 'w' ? 'on' : '') + '">위젯</button><button type="button" data-wtab="s" class="' + (wtab === 's' ? 'on' : '') + '">구성 세트</button></nav>' + (wtab === 'w' ? add + list : setz);
+  };
+  let wtab = 'w';
   const draw = () => {
+    paintNav();
     if (X.TABS.some(t => t[0] === tab)){ body.innerHTML = X.section(tab, xd); return; }
+    if (tab === 'board'){ body.innerHTML = K.section(kd); return; }
+    if (tab === 'widgets'){ body.innerHTML = widgetsPage(); return; }
+    if (tab === 'act'){ body.innerHTML = '<p class="dc-tip">방문자 수와 발도장이에요. (방문자수 · 발도장 위젯을 홈에 켜 두면 세기 시작해요)</p><div id="ld-act">불러오는 중…</div>';
+      (async () => {
+        const v = await getDoc(doc(db, 'homes', HANDLE, 'stats', 'visit')).then(s => s.exists() ? s.data() : null).catch(() => null);
+        const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
+        const mx = Math.max(1, ...days.map(k => (v && v.d && v.d[k]) || 0));
+        const box = $('#ld-act', m); if (!box) return;
+        box.innerHTML = '<div class="ld-stat"><div><span>TODAY</span><b>' + ((v && v.d && v.d[days[13]]) || 0) + '</b></div><div><span>TOTAL</span><b>' + ((v && v.total) || 0) + '</b></div></div>' +
+          '<div class="ld-bars">' + days.map(k => { const n = (v && v.d && v.d[k]) || 0; return '<i title="' + k + ' · ' + n + '명" style="height:' + Math.max(3, n / mx * 100) + '%"></i>'; }).join('') + '</div><p class="dc-tip" style="margin-top:6px">최근 14일 · 주인은 세지 않아요</p>';
+      })();
+      return; }
+    if (tab === 'manage'){ body.innerHTML = '<div class="ld-sec">백업</div><p class="dc-tip">홈 전체(글 · 사진 주소 · 꾸미기 · 비밀글)를 파일 하나로 받아요.</p><button type="button" class="own-btn" data-mg="backup">↓ 백업 받기</button>' +
+      '<div class="ld-sec">러브로그 백업 불러오기</div><p class="dc-tip">러브로그에서 받은 백업을 다시 불러와요. 꾸미기는 백업 내용으로 바뀌고 같은 글은 덮어써요.</p><button type="button" class="own-btn" data-mg="imp">러브로그 백업 불러오기</button>' +
+      '<div class="ld-sec">홈 이름</div><label class="ll-f">홈 이름 (탭 제목에 보여요)<input data-x="name" value="' + esc(xd.name) + '"></label>' +
+      '<div class="ld-sec">새 홈</div><button type="button" class="own-btn" data-mg="new">＋ 새 홈 만들기</button>'; return; }
     const ws = side.map((w, i) => ({ w, i }));
     const sec = {
       board: '<p class="dc-tip">쉼표로 나눠서 적으면 그 순서대로 메뉴에 나와요.</p><label class="ll-f">게시판 이름<input id="dc-cats" value="' + esc(catsDraft) + '"></label>',
@@ -850,11 +936,15 @@ function openDeco(startTab){
       widget: '<p class="dc-tip">위젯 안의 HTML을 고칠 수 있어요.</p>' + (ws.filter(x => x.w.t === 'html').map(x => '<details class="dc-w"><summary>' + esc(x.w.note || x.w.id) + '</summary><textarea class="dc-code" data-wi="' + x.i + '" spellcheck="false">' + esc(x.w.html) + '</textarea></details>').join('') || '<p class="dc-tip">HTML 위젯이 없어요.</p>'),
       css: '<p class="dc-tip">홈 전체 디자인 CSS예요. 러브로그에서 쓰던 그대로 들어가 있어요.</p><textarea id="dc-css" class="dc-code tall" spellcheck="false">' + esc(cssDraft) + '</textarea>'
     };
-    body.innerHTML = sec[tab];
+    body.innerHTML = (['banner', 'bgm', 'widget'].includes(tab) ? '<button type="button" class="ld-back" data-back>‹ 위젯 구성</button>' : '') + sec[tab];
   };
   let cssDraft = M.css || '', catsDraft = D.cats.join(', ');
   const sync = () => {   // 입력한 값을 복사본에 담아요
     if (X.TABS.some(t => t[0] === tab)) X.sync(body, xd);
+    if (tab === 'board') K.sync(body, kd);
+    body.querySelectorAll('[data-wmemo]').forEach(i => { const w = side[+i.dataset.wmemo]; if (!w) return; if (w.t === 'html' || !('label' in w)) w.note = i.value; else w.label = i.value; });
+    body.querySelectorAll('[data-wvis]').forEach(s => { const w = side[+s.dataset.wvis]; if (w){ if (s.value) w.vis = s.value; else delete w.vis; } });
+    const nm = body.querySelector('[data-x="name"]'); if (nm && tab === 'manage') xd.name = nm.value.trim() || xd.name;
     const c = $('#dc-css', m); if (c) cssDraft = c.value;
     const k = $('#dc-cats', m); if (k) catsDraft = k.value;
     m.querySelectorAll('[data-gi]').forEach(g => { const w = side[+g.dataset.gi]; w.title = $('[data-gtitle]', g).value; w.sub = $('[data-gsub]', g).value; w.url = $('[data-gurl]', g).value.trim(); });
@@ -873,13 +963,25 @@ function openDeco(startTab){
     sync();
     const badUrl = side.find(w => w.t === 'bgm' && w.url && !ytId(w.url));
     if (badUrl){ toast('유튜브 주소가 아닌 것 같아요. 다시 확인해 주세요'); return false; }
-    M.css = cssDraft; M.side = side;
+    const kc = K.commit(kd);
+    if (kc.error){ toast(kc.error); return false; }
+    M.css = cssDraft; M.side = side; M.sets = sets;
+    M.homeName = kc.homeName; M.galName = kc.galName;
     const homeFields = X.commit(xd, D, M);
-    const cats = catsDraft.split(',').map(x => x.trim()).filter(Boolean);
-    if (cats.length) D.cats = cats;
-    await updateDoc(doc(db, 'homes', HANDLE), { cats: D.cats, ...homeFields });   // modes 통째로 (듀얼 테마 이름·복사 포함)
+    D.cats = kc.cats; D.catMeta = kc.catMeta; D.nav = kc.nav; D.tabs = kc.tabs;
+    // 이름 바뀐 · 지운 카테고리의 글을 옮겨요
+    const moves = { ...kc.renames, ...kc.deleted };
+    const moved = D.posts.filter(p => moves[p.cat]);
+    for (let i = 0; i < moved.length; i += 400){
+      const b = writeBatch(db);
+      moved.slice(i, i + 400).forEach(p => { p.cat = moves[p.cat]; b.update(doc(db, 'homes', HANDLE, 'posts', p.id), { cat: p.cat }); });
+      await b.commit();
+    }
+    if (moved.length) toast('글 ' + moved.length + '개의 카테고리를 옮겼어요');
+    await updateDoc(doc(db, 'homes', HANDLE), { cats: D.cats, catMeta: D.catMeta, nav: D.nav, tabs: D.tabs, ...homeFields });   // modes 통째로 (듀얼 테마 이름·복사 포함)
     return true;
   };
+  K.bind(body, kd, () => { if (tab === 'board') draw(); }, { toast, confirm: confirmBox, upload: f => uploadImage(f, 'small') });
   X.bind(body, xd, () => { if (X.TABS.some(t => t[0] === tab)) draw(); }, {
     upload: uploadImage, toast,
     placeStickers: async () => {
@@ -892,8 +994,33 @@ function openDeco(startTab){
       });
     }
   });
-  body.addEventListener('click', e => {
-    const t = e.target;
+  body.addEventListener('click', async e => {
+    const t = e.target, at = n => t.closest('[data-' + n + ']')?.dataset;
+    if (at('back')){ go('widgets'); return; }
+    if (at('wtab')){ sync(); wtab = at('wtab').wtab; draw(); return; }
+    if (at('wadd')){ sync(); wAdd = !wAdd; draw(); return; }
+    if (at('wt')){
+      sync(); const tt = at('wt').wt;
+      const used = side.map((x, i) => x.wi ?? i);
+      const base = { t: tt, col: 'r', id: 'w' + newId().slice(0, 8), wi: used.length ? Math.max(...used) + 1 : 0 };
+      const w = tt === 'letter' ? { ...base, label: 'LETTER', title: '편지', open: '', body: '' } : tt === 'notice' ? { ...base, label: 'NOTICE', title: '', body: '' }
+        : tt === 'banner' ? { ...base, label: 'BANNERS', items: [] } : tt === 'bgm' ? { ...base, title: '', url: '', style: 'f-pill' }
+        : tt === 'html' ? { ...base, note: '직접 쓰기', html: '<div style="padding:16px">여기에 HTML</div>' } : W.has(tt) ? { ...base, ...W.defaults(tt) } : base;
+      side.push(w); wAdd = false; dirty = true; draw(); toast((WNAME[tt] || tt) + ' 위젯을 넣었어요 — [저장]을 눌러야 홈에 나와요');
+      editW(side.length - 1); return;
+    }
+    if (at('wed')){ sync(); editW(+at('wed').wed); return; }
+    if (at('wdup')){ sync(); const i = +at('wdup').wdup, c = JSON.parse(JSON.stringify(side[i])); const used = side.map((x, j) => x.wi ?? j); c.id = 'w' + newId().slice(0, 8); c.wi = Math.max(...used) + 1; side.splice(i + 1, 0, c); dirty = true; draw(); return; }
+    if (at('wup') || at('wdn')){ sync(); const i = +(at('wup')?.wup ?? at('wdn').wdn), j = at('wup') ? i - 1 : i + 1; if (side[j]){ [side[i], side[j]] = [side[j], side[i]]; dirty = true; draw(); } return; }
+    if (at('wdel')){ sync(); const i = +at('wdel').wdel; if (await confirmBox('「' + (WNAME[side[i].t] || side[i].t) + '」 위젯을 지울까요?')){ side.splice(i, 1); dirty = true; draw(); } return; }
+    if (at('setsave')){ sync(); const n = (body.querySelector('[data-setname]').value || '').trim() || ('세트 ' + (sets.length + 1)); sets.push({ name: n, side: JSON.parse(JSON.stringify(side)) }); dirty = true; draw(); toast('「' + n + '」 세트로 보관했어요'); return; }
+    if (at('setload')){ const s = sets[+at('setload').setload]; if (await confirmBox('지금 위젯 구성을 「' + s.name + '」 세트로 바꿀까요?')){ side.splice(0, side.length, ...JSON.parse(JSON.stringify(s.side || []))); dirty = true; wtab = 'w'; draw(); } return; }
+    if (at('setdel')){ sets.splice(+at('setdel').setdel, 1); dirty = true; draw(); return; }
+    if (at('mg')){ const k = at('mg').mg;
+      if (k === 'backup') return backup();
+      if (k === 'new'){ m.remove(); return newHome(); }
+      if (k === 'imp'){ if (await confirmBox('러브로그 백업을 다시 불러올까요? 꾸미기는 백업 내용으로 바뀌고, 같은 글은 덮어써요.')){ m.remove(); show('import'); importScreen(); } return; }
+    }
     if (t.id === 'dc-newbgm'){ sync(); side.push({ t: 'bgm', col: 'r', title: '', url: '', style: 'f-pill' }); draw(); return; }
     if (t.id === 'dc-newbanner'){ sync(); side.push({ t: 'banner', col: 'l', label: 'BANNERS', items: [] }); draw(); return; }
     const b = t.closest('.dc-banner'); if (!b) return;
@@ -902,6 +1029,14 @@ function openDeco(startTab){
     if (t.matches('[data-idel]')){ sync(); w.items.splice(+t.closest('.dc-item').dataset.ii, 1); draw(); return; }
     if (t.matches('[data-itext]')){ sync(); w.items = w.items || []; w.items.push({ h: 'link', name: '새 배너', url: '' }); draw(); return; }
   });
+  body.addEventListener('input', e => { if (e.target.matches('[data-wq]')){ wq = e.target.value; const pos = e.target.selectionStart; draw(); const q = body.querySelector('[data-wq]'); q.focus(); q.setSelectionRange(pos, pos); } });
+  // 위젯 편집: 배너 · 음악은 큰 화면, 나머지는 작은 창 (저장 전 복사본을 고쳐요)
+  const editW = i => {
+    const w = side[i]; if (!w) return;
+    if (w.t === 'banner'){ go('widgets', 'banner'); return; }
+    if (w.t === 'bgm'){ go('widgets', 'bgm'); return; }
+    widgetSettings(i, side, () => { dirty = true; $('#ld-dirty', m).textContent = '● 저장 안 한 내용이 있어요'; draw(); });
+  };
   body.addEventListener('change', async e => {
     if (!e.target.matches('[data-iadd]')) return;
     const b = e.target.closest('.dc-banner'), w = side[+b.dataset.bi], files = [...e.target.files];
@@ -909,7 +1044,8 @@ function openDeco(startTab){
     for (const f of files){ const url = await uploadImage(f); (w.items = w.items || []).push({ img: url, url: '' }); }
     draw();
   });
-  $('.ll-cancel', m).onclick = () => m.remove();
+  $('.ll-cancel', m).onclick = async () => { if (dirty && !(await confirmBox('저장 안 한 꾸미기가 있어요. 그냥 닫을까요?'))) return; m.remove(); };
+  m.addEventListener('click', e => { if (e.target === m) e.stopImmediatePropagation(); }, true);   // 바깥을 눌러도 안 닫혀요
   $('.ll-save', m).onclick = async () => {
     if (!(await saveAll())) return;
     bgmStop(); if (ytPre){ ytPre.remove(); ytPre = null; ytPreId = ''; }
