@@ -127,11 +127,11 @@ function beep(kind, vol){
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === 'suspended') ac.resume();
     const t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
-    const v = Math.max(0, Math.min(1, (vol ?? 40) / 100)) * .35;
+    const v = Math.max(0, Math.min(1, (vol ?? 60) / 100)) * (kind === 'click' || kind === 'key' ? .9 : .4);
     const osc = (type, f1, f2, dur, start = 0) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f1, t + start); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + start + dur); o.connect(g); o.start(t + start); o.stop(t + start + dur); };
     const noise = (dur, hp = 1000) => { const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const s = ac.createBufferSource(); s.buffer = b; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; s.connect(f); f.connect(g); s.start(t); };
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + .25);
-    ({ click: () => { noise(.012, 2600); osc('square', 2400, 0, .006); setTimeout(() => { noise(.01, 3200); }, 70); }, key: () => { noise(.04, 1200); osc('square', 180, 0, .02); }, tap: () => osc('sine', 520, 380, .08), beep: () => osc('square', 1200, 0, .07),
+    ({ click: () => { noise(.018, 1800); osc('square', 1800, 0, .008); setTimeout(() => { if (!ac) return; const t2 = ac.currentTime, g2 = ac.createGain(); g2.connect(ac.destination); g2.gain.setValueAtTime(v * .7, t2); g2.gain.exponentialRampToValueAtTime(.0001, t2 + .06); const b = ac.createBuffer(1, ac.sampleRate * .014, ac.sampleRate), dd = b.getChannelData(0); for (let i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * (1 - i / dd.length); const sb = ac.createBufferSource(); sb.buffer = b; const hf = ac.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 2600; sb.connect(hf); hf.connect(g2); sb.start(); }, 75); }, key: () => { noise(.04, 1200); osc('square', 180, 0, .02); }, tap: () => osc('sine', 520, 380, .08), beep: () => osc('square', 1200, 0, .07),
       pop: () => osc('sine', 300, 900, .07), reload: () => { noise(.05, 600); setTimeout(() => noise(.04, 1800), 90); }, shutter: () => { noise(.03, 3000); setTimeout(() => noise(.05, 1500), 60); },
       '8bit': () => { osc('square', 660, 0, .05); osc('square', 990, 0, .06, .05); }, gb: () => osc('square', 1320, 0, .04), glass: () => { osc('sine', 2093, 0, .25); osc('sine', 3136, 0, .18); },
       drop: () => osc('sine', 1400, 400, .12) })[kind]?.();
@@ -248,7 +248,14 @@ export function apply(M, ctx = {}){
   // 움직이는 것들
   if (L.cursorFx) cursorFx(L.cursorFx, L.cursorFxC);
   if (L.clickFx) clickChars(L.clickFx);
-  if (L.snd) once(document, 'pointerdown', e => { if (e.target.closest('.ll-modal,#own-bar,#edit-bar')) return; if (L.snd === 'custom' && L.sndUrl){ const a = new Audio(L.sndUrl); a.volume = Math.min(1, (L.sndV ?? 40) / 100); a.play().catch(() => {}); } else beep(L.snd, L.sndV); });
+  if (L.snd){
+    const play = () => { if (L.snd === 'custom' && L.sndUrl){ const a = new Audio(L.sndUrl); a.volume = Math.min(1, (L.sndV ?? 60) / 100); a.play().catch(() => {}); } else beep(L.snd, L.sndV ?? 60); };
+    once(document, 'pointerdown', e => { if (e.target.closest && e.target.closest('.ll-modal,#own-bar,#edit-bar')) return; play(); });
+    // HTML 위젯(작은 창) 안을 눌러도 소리 나게
+    const hook = f => { try { const d = f.contentDocument; if (!d || d.__llSnd) return; d.__llSnd = 1; d.addEventListener('pointerdown', play); fx.off.push(() => { d.removeEventListener('pointerdown', play); d.__llSnd = 0; }); } catch (e) {} };
+    document.querySelectorAll('iframe').forEach(hook);
+    once(document, 'load', e => { if (e.target.tagName === 'IFRAME') hook(e.target); }, true);
+  }
   if (L.toTop) toTop(L.toTop);
   if (L.protect !== false) once(document, 'contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
 }

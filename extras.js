@@ -614,7 +614,7 @@ export function section(tab, X){
   if (tab === 'fx'){
     return '<div class="dx-sec">커서 효과</div><div class="dx-row">' + sel('look.cursorFx', L.cursorFx || '', '효과', [['', '없음'], ['sparkle', '✨ 반짝이 — 스파클'], ['heart', '💗 하트 뿅뿅'], ['bubble', '🫧 거품 — 몽글몽글']]) + col('look.cursorFxC', L.cursorFxC, '색 (비우면 테마색)') + '</div>' +
       '<div class="dx-sec">클릭 소리</div><div class="dx-row">' + sel('look.snd', L.snd || '', '소리', [['', '없음'], ['click', '마우스 클릭'], ['key', '키보드'], ['tap', '부드러운 탭'], ['beep', '전자음'], ['pop', '거품 터짐'], ['reload', '장전'], ['shutter', '카메라 셔터'], ['8bit', '8비트 선택음'], ['gb', '게임보이 커서'], ['glass', '유리 구슬'], ['drop', '물방울'], ['custom', '직접 올린 소리']]) +
-      num('look.sndV', L.sndV ?? 40, '크기', 0, 100, 5) + '</div>' + (L.snd === 'custom' ? '<label class="own-btn">소리 파일 (mp3 · wav · 짧게)<input type="file" accept="audio/*" hidden data-xup="sndUrl"></label> ' + (L.sndUrl ? '<span class="dc-tip">✓ 올라가 있어요</span> ' : '') : '') +
+      num('look.sndV', L.sndV ?? 60, '크기', 0, 100, 5) + '</div>' + (L.snd === 'custom' ? '<label class="own-btn">소리 파일 (mp3 · wav · 짧게)<input type="file" accept="audio/*" hidden data-xup="sndUrl"></label> ' + (L.sndUrl ? '<span class="dc-tip">✓ 올라가 있어요</span> ' : '') : '') +
       '<button type="button" class="own-btn" data-xact="sndtest">들어보기</button>' +
       '<div class="dx-sec">위젯 제목</div><div class="dx-row">' + txt('look.wtSym', L.wtSym, '기호 (예: ◈ · 비우면 없음)') + sel('look.wtStyle', L.wtStyle || '', '모양', [['', '기본 (기호 + 글자)'], ['underline', '밑줄 — 포인트색 짧은 선'], ['pill', '알약 — 포인트색 채움 칩'], ['sides', '기호 양쪽 — 가운데 정렬'], ['vertical', '세로 글자 — 카드 왼쪽에 세로로']]) + '</div>' +
       '<div class="dx-sec">버튼</div>' + sel('look.toTop', L.toTop || '', '맨 위로 버튼', [['', '끔'], ['circle', '원 · 화살표'], ['text', '글자 (↑ TOP)'], ['ring', '진행률 링'], ['vertical', '세로 글자'], ['retro', '레트로 버튼']]) +
@@ -800,7 +800,7 @@ export function bind(body, X, redraw, deps){
     const [act, arg] = a.dataset.xact.split(':');
     if (act === 'fpack'){ const P2 = [["'Noto Serif KR',serif", "'Pretendard Variable',Pretendard,sans-serif"], ["'Nanum Myeongjo',serif", "'Nanum Myeongjo',serif"], ["'Black Han Sans',sans-serif", "'Pretendard Variable',Pretendard,sans-serif"], ["'IBM Plex Mono',monospace", "'Noto Serif KR',serif"]][+arg]; X.look.tfont = P2[0]; X.look.font = P2[1]; redraw(); deps.toast('글꼴 묶음을 골랐어요'); }
     if (act === 'shape'){ const S = { round: { corner: 'round', btn: 'pill', pageSt: 'pill', scroll: '' }, square: { corner: 'sharp', btn: 'square', pageSt: 'square', scroll: '' }, under: { btn: 'text', pageSt: 'num', scroll: 'line' }, term: { corner: 'sharp', catShape2: 'bracket', btn: 'square', scroll: 'line', pageSt: 'square' } }[arg]; Object.assign(X.look, S); redraw(); deps.toast('모양 세트를 골랐어요'); }
-    if (act === 'sndtest') deps.sound && deps.sound(X.look.snd || 'tap', X.look.sndV ?? 40, X.look.sndUrl);
+    if (act === 'sndtest') deps.sound && deps.sound(X.look.snd || 'tap', X.look.sndV ?? 60, X.look.sndUrl);
     if (act === 'reset'){
       const sc = X._reset || 'theme';
       if (!(await deps.confirm('「' + ({ theme: '테마 · 색', tcolor: '직접 정한 글자색', widgets: '위젯 구성', stk: '스티커', photo: '사진', all: '꾸미기 전체' })[sc] + '」을 처음 상태로 돌릴까요? (저장을 눌러야 실제로 바뀌어요)'))) return;
