@@ -1,4 +1,4 @@
-import { PRESET_LIST } from './theme.js?v=1218e';
+import { PRESET_LIST } from './theme.js?v=1218f';
 // Love Lap 꾸미기 더하기 — 헤더 · 입장 화면 · 파비콘 · 스티커 · 픽셀펫
 // app.js 가 불러 써요. 데이터는 모드(A/B)마다 M 안에, 입장 화면 공통 설정은 홈(D)에 있어요.
 
@@ -533,12 +533,16 @@ export function section(tab, X){
   if (tab === 'struct'){
     return '<div class="dx-sec">프리셋</div>' + sel('look.preset', L.preset || '', '프리셋', PRESET_LIST) +
       (L.preset === 'news' ? chk('look.newsPhoto', L.newsPhoto, '마스트헤드 아래 헤더 사진 보이기 — 옛 신문은 기본으로 제호만 씁니다') : '') +
-      '<div class="dx-sec">구조</div>' + sel('look.struct', L.struct || '', '홈 구조', [['', '갠홈형 (위젯 그리드 — 지금 구조)'], ['mag', '매거진형 (넓은 표지 칸 · 기본 2열)'], ['classic', '클래식 블로그형 (글 목록이 메인)'], ['letter', '레터형 (좁은 한 칼럼 · 글이 편지처럼 · 위젯은 아래로)'], ['feed', '피드형 (사진 격자 · 위젯은 아래로)']]) +
+      '<div class="dx-sec">구조</div>' + sel('look.struct', L.struct || '', '홈 구조', [['', '갠홈형 (위젯 그리드 — 지금 구조)'], ['mag', '매거진형 (넓은 표지 칸 · 기본 2열)'], ['classic', '클래식 블로그형 (글 목록이 메인)'], ['letter', '레터형 (좁은 한 칼럼 · 글이 편지처럼 · 위젯은 아래로)'], ['feed', '피드형 (사진 격자 · 위젯은 아래로)'], ['one', '한 장형 (글 하나를 화면 가득 · 위젯은 아래로)'], ['track', '트랙리스트형 (앨범 곡 목록처럼)'], ['label', '라벨형 (카테고리별 색 라벨로 묶기)'], ['mini', '미니홈피형 (싸이월드 다이어리 느낌)'], ['frame', '프레임형 (액자 벽 · 페이지 전체 테두리)']]) +
       (L.struct ? '<div class="dx-row">' + num('look.homeN', L.homeN || 6, '홈에 보일 글', 1, 30) + sel('look.homeSrc', L.homeSrc || '', '어떤 글', [['', '최신 글'], ['feat', '대표글 ★'], ['cat', '한 카테고리의 최신 글']]) + '</div>' +
         (L.homeSrc === 'cat' ? sel('look.homeCat', L.homeCat || '', '카테고리', (X.cats || []).map(c => [c, c])) : '') : '') +
       (L.struct === 'mag' ? sel('look.magCards', L.magCards || '', '가로 카드', [['', '2편'], ['4', '4편'], ['none', '없음']]) + chk('look.magEx', L.magEx !== false, '본문 미리보기 보이기') : '') +
-      (L.struct === 'letter' || L.struct === 'feed' ? sel('look.belowCols', L.belowCols || '', '아래 위젯 한 줄에', [['', '1개'], ['2', '2개'], ['3', '3개'], ['4', '4개']]) : '') +
-      (L.struct === 'mag' || L.struct === 'classic' ? sel('look.side', L.side || '', '사이드바', [['', '2열 — 위젯 오른쪽'], ['l', '2열 — 위젯 왼쪽'], ['3', '3열 — 양쪽 위젯']]) + chk('look.sideStick', L.sideStick, '사이드 위젯 따라오기') : '') +
+      (L.struct === 'one' ? chk('look.oneFull', L.oneFull, '글 전체를 홈에 펼치기') + chk('look.oneMore', L.oneMore !== false, '아래에 다른 글 제목 보이기') : '') +
+      (L.struct === 'track' ? chk('look.trkCover', L.trkCover !== false, '앨범 표지 보이기') + '<div class="dx-row">' + txt('look.trkKind', L.trkKind || '', '표지 위 작은 글씨', 'ALBUM') + txt('look.trkTitle', L.trkTitle || '', '앨범 제목', '비우면 홈 이름') + '</div>' : '') +
+      (L.struct === 'mini' ? '<div class="dx-row">' + txt('look.miniTitle', L.miniTitle || '', '다이어리 제목', '비우면 홈 이름') + txt('look.miniUrl', L.miniUrl || '', '주소줄 글씨', '비우면 내 주소') + '</div>' + chk('look.miniTabs', L.miniTabs !== false, '오른쪽 탭 메뉴 보이기') : '') +
+      (L.struct === 'frame' ? sel('look.frameSt', L.frameSt || '', '액자 테두리', [['', '나무'], ['gold', '금박'], ['white', '흰 매트'], ['black', '검정'], ['thin', '포인트색 얇은 선']]) : '') +
+      (['letter', 'feed', 'one', 'frame'].includes(L.struct) ? sel('look.belowCols', L.belowCols || '', '아래 위젯 한 줄에', [['', '1개'], ['2', '2개'], ['3', '3개'], ['4', '4개']]) : '') +
+      (['mag', 'classic', 'track', 'label'].includes(L.struct) ? sel('look.side', L.side || '', '사이드바', [['', '2열 — 위젯 오른쪽'], ['l', '2열 — 위젯 왼쪽'], ['3', '3열 — 양쪽 위젯']]) + chk('look.sideStick', L.sideStick, '사이드 위젯 따라오기') : '') +
       '<div class="dx-sec">표시줄 (오른쪽 위 LOVE LAP · @핸들)</div>' + sel('look.topbar', L.topbar || '', '모양', [['', '글자만 (기본)'], ['pill', '알약 — 둥근 칸 · 테마색 점'], ['glass', '유리 — 반투명 블러'], ['label', '라벨지 — 칸칸이 · 첫 칸 테마색']]) +
       sel('look.topPos', L.topPos || '', '자리', [['', '오른쪽 위 (기본)'], ['lt', '왼쪽 위'], ['lb', '왼쪽 아래'], ['rb', '오른쪽 아래']]) + chk('look.topFold', L.topFold, '접어두기 (마우스를 올리면 펼쳐져요)') +
       '<div class="dx-sec">헤더</div>' + sel('look.hdMode', L.hdMode || '', '헤더', [['', '가로 (상단 와이드)'], ['vert', '세로 (사이드 프로필형)'], ['colL', '세로 칼럼 — 왼쪽 (사진이 옆에 세로로 · 스크롤 따라옴)'], ['colR', '세로 칼럼 — 오른쪽'], ['none', '헤더 없음']]) +
@@ -707,6 +711,21 @@ export function section(tab, X){
       (X.bgPat ? num('bgPatOp', X.bgPatOp, '무늬 진하기 %', 10, 100, 5) : '') +
       '<div class="dx-sec">배경 HTML</div><p class="dc-tip" style="margin:0 0 8px">눈 · 별 · 움직이는 그림처럼 직접 쓴 HTML을 뒤에 깔 수 있어요.</p>' +
       '<textarea class="dc-code" data-x="bgHtml" spellcheck="false" style="min-height:140px">' + esc(X.bgHtml) + '</textarea>';
+  }
+  if (tab === 'stk'){
+    return '<p class="dc-tip">스티커는 홈 위 아무 데나 붙이는 그림이에요 (투명 PNG · 움짤 GIF 가능). 픽셀펫은 화면 아래를 걸어 다니고, 누르면 폴짝 뛰어요.</p>' +
+      '<div class="dx-sec">스티커 <span style="font-weight:500;color:#999">' + X.stickers.length + '개</span></div>' +
+      '<div class="dx-adds" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><label class="own-btn">＋ 스티커 추가<input type="file" accept="image/*" multiple hidden data-xup="stk"></label>' +
+      '<button type="button" class="own-btn" data-xact="stkplace">✥ 화면에서 위치 잡기</button>' + (X.stickers.length ? '<button type="button" class="own-btn" data-xact="stkclear">전부 지우기</button>' : '') + '</div>' +
+      chk('stkOff', !X.stkOff, '스티커 보이기') + chk('stkHideM', X.stkHideM, '휴대폰에서는 스티커 숨기기') + chk('stkHome', X.stkHome, '홈 화면에서만 보이기 (글 화면에선 숨김)') +
+      '<div class="dx-sec">픽셀펫 <span style="font-weight:500;color:#999">최대 6마리</span></div>' +
+      '<div class="dx-pets">' + X.pets.map((p, i) => '<div class="dx-pet" data-pi="' + i + '">' + (p.img ? '<img src="' + esc(p.img) + '" alt="">' : esc(p.emo)) + '<button type="button" data-pdel aria-label="빼기">✕</button></div>').join('') + '</div>' +
+      (X.pets.length < 6 ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><label class="own-btn">＋ 펫 그림 올리기<input type="file" accept="image/*" multiple hidden data-xup="pet"></label>' +
+        '<input data-xemo placeholder="또는 이모지 🐈" style="width:130px;font:16px sans-serif;padding:8px 10px;border:1px solid #d8d4cf;border-radius:8px"><button type="button" class="own-btn" data-xact="petemo">이모지 넣기</button></div>' : '') +
+      chk('petOff', !X.petOff, '펫 산책 시키기') +
+      '<div class="dx-row">' + num('petSz', X.petSz, '크기', .5, 2.5, .1) + num('petSpd', X.petSpd, '걷는 속도', .3, 3, .1) + '</div>' +
+      txt('petSay', X.petSay, '눌렀을 때 하는 말 (쉼표로 여러 개)', '예: 야옹, ♡, 배고파') +
+      '<p class="dc-tip" style="margin-top:4px">작은 픽셀 그림(PNG·GIF)은 깨지지 않게 원본 그대로 올라가요. 그림이 왼쪽을 보고 있으면 걸을 때 방향이 반대로 보일 수 있어요 — 그림을 한 번 누르면 뒤집어요.</p>';
   }
   if (tab === 'dual'){
     const Q = X.dual, mt = Q.meta;

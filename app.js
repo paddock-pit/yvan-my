@@ -3,11 +3,11 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, addDoc, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
-import * as X from './extras.js?v=1218e';
-import * as TH from './theme.js?v=1218e';
-import * as W from './widgets.js?v=1218e';
-import * as K from './cats.js?v=1218e';
-import * as T from './tpl.js?v=1218e';
+import * as X from './extras.js?v=1218f';
+import * as TH from './theme.js?v=1218f';
+import * as W from './widgets.js?v=1218f';
+import * as K from './cats.js?v=1218f';
+import * as T from './tpl.js?v=1218f';
 
 const C = window.LL_CONFIG;
 const app = initializeApp(C.firebase);

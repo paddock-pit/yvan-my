@@ -174,11 +174,12 @@ export function apply(M, ctx = {}){
   const tb = $('.topbar');
   if (tb){ ['tb-pill', 'tb-glass', 'tb-label', 'tb-lt', 'tb-lb', 'tb-rb', 'tb-fold'].forEach(c => tb.classList.remove(c)); if (L.topbar) tb.classList.add('tb-' + L.topbar); if (L.topPos) tb.classList.add('tb-' + L.topPos); if (L.topFold) tb.classList.add('tb-fold'); }
   // 홈 구조
-  ['st-mag', 'st-classic', 'st-letter', 'st-feed', 'sd-l', 'sd-3', 'sd-stick'].forEach(c => b.classList.remove(c));
+  ['st-mag', 'st-classic', 'st-letter', 'st-feed', 'st-one', 'st-track', 'st-label', 'st-mini', 'st-frame', 'sd-l', 'sd-3', 'sd-stick'].forEach(c => b.classList.remove(c)); [...b.classList].filter(c => /^fr-/.test(c)).forEach(c => b.classList.remove(c));
+  if (L.struct === 'frame') b.classList.add('fr-' + (L.frameSt || 'wood'));
   if (L.struct) b.classList.add('st-' + L.struct);
   if (L.side === 'l') b.classList.add('sd-l'); if (L.side === '3') b.classList.add('sd-3');
   if (L.sideStick) b.classList.add('sd-stick');
-  if (L.belowCols) r.push('body.st-letter #home-grid,body.st-feed #home-grid{grid-template-columns:repeat(' + (+L.belowCols) + ',minmax(0,1fr))!important}');
+  if (L.belowCols) r.push('body.st-letter #home-grid,body.st-feed #home-grid,body.st-one #home-grid,body.st-frame #home-grid{grid-template-columns:repeat(' + (+L.belowCols) + ',minmax(0,1fr))!important}');
   // 02 글씨 (위젯 제목 · 내 글꼴)
   if (L.myFont && L.myFont.url) r.push("@font-face{font-family:'LLMyFont';src:url('" + L.myFont.url + "');font-display:swap}");
   if (L.wfont) r.push(P + '.side>.label,' + P + '.ww>.label,' + P + '.sec-head h2{font-family:' + L.wfont + '!important}');
@@ -306,6 +307,37 @@ export function homePosts(M, D, isOwner){
     return '<a class="mg-cover" href="#/p/' + esc(c.id) + '">' + (im ? '<img src="' + esc(im) + '" alt="">' : '') + '<div><span class="mg-k">' + esc(c.cat) + ' · ' + esc(c.date) + '</span><h2>' + esc(c.title) + '</h2>' + (L.magEx === false ? '' : '<p>' + ex(c) + '</p>') + '</div></a>' +
       (n ? '<div class="mg-cards">' + rest.slice(0, n).map(p => { const t = !p.locked && !p.priv ? thumbOf(p) : ''; return '<a href="#/p/' + esc(p.id) + '">' + (t ? '<img src="' + esc(t) + '" alt="">' : '') + '<span class="mg-k">' + esc(p.cat) + '</span><b>' + esc(p.title) + '</b></a>'; }).join('') + '</div>' : '');
   }
+  const th = p => !p.locked && !p.priv ? thumbOf(p) : '';
+  const href = p => '#/p/' + esc(p.id);
+  if (L.struct === 'one'){
+    const [c, ...rest] = list, im = th(c);
+    const full = L.oneFull && !c.locked && !c.priv && c.htmlDoc == null;
+    return '<section class="on-page' + (im ? ' has-im' : '') + '">' + (im ? '<img class="on-bg" src="' + esc(im) + '" alt="">' : '') +
+      '<div class="on-in"><span class="mg-k">' + esc(c.cat) + ' · ' + esc(c.date) + '</span><h2>' + esc(c.title) + '</h2>' +
+      (full ? '<div class="on-body">' + String(c.body || '') + '</div>' : '<p>' + ex(c) + '</p><a class="on-go" href="' + href(c) + '">글 읽기 →</a>') + '</div></section>' +
+      (L.oneMore === false || !rest.length ? '' : '<nav class="on-more">' + rest.slice(0, 5).map(p => '<a href="' + href(p) + '"><i>' + esc(p.date) + '</i>' + esc(p.title) + '</a>').join('') + '</nav>');
+  }
+  if (L.struct === 'track'){
+    const cov = list.map(th).find(Boolean) || '';
+    const yr = String(list[0].date || '').slice(0, 4);
+    return '<div class="tk-album">' + (L.trkCover === false ? '' : '<div class="tk-head">' + (cov ? '<img src="' + esc(cov) + '" alt="">' : '<div class="tk-noimg">♪</div>') +
+      '<div><span class="mg-k">' + esc(L.trkKind || 'ALBUM') + '</span><h2>' + esc(L.trkTitle || D.name || '') + '</h2><p>' + esc(D.name || '') + (yr ? ' · ' + esc(yr) : '') + ' · ' + list.length + '곡</p></div></div>') +
+      '<ol class="tk-list">' + list.map((p, i) => '<li><a href="' + href(p) + '"><span class="tk-n">' + String(i + 1).padStart(2, '0') + '</span><span class="tk-pl">▶</span><span class="tk-t"><b>' + esc(p.title) + '</b><i>' + esc(p.cat) + '</i></span><span class="tk-d">' + esc(String(p.date || '').slice(5)) + '</span></a></li>').join('') + '</ol></div>';
+  }
+  if (L.struct === 'label'){
+    const g = {}; list.forEach(p => (g[p.cat] = g[p.cat] || []).push(p));
+    return '<div class="lb-wrap">' + Object.keys(g).map((k, i) => '<section class="lb-sec" style="--li:' + i + '"><a class="lb-tag" href="#/c/' + encodeURIComponent(k) + '">' + esc(k) + '<em>' + g[k].length + '</em></a><div class="lb-box">' +
+      g[k].map(p => '<a href="' + href(p) + '"><b>' + esc(p.title) + '</b><span>' + esc(p.date) + '</span></a>').join('') + '</div></section>').join('') + '</div>';
+  }
+  if (L.struct === 'mini'){
+    const pics = list.map(p => [p, th(p)]).filter(x => x[1]).slice(0, 4);
+    const cats = (D.cats || []).slice(0, 8);
+    return '<div class="mn-book"><div class="mn-top"><b>' + esc(L.miniTitle || D.name || '') + '</b><span>' + esc(L.miniUrl || location.host + location.pathname) + '</span></div>' +
+      '<div class="mn-sec"><h4>최근 게시물</h4><ul>' + list.map(p => '<li><a href="' + href(p) + '"><span class="mn-c">[' + esc(p.cat) + ']</span> ' + esc(p.title) + '</a><i>' + esc(String(p.date || '').slice(5)) + '</i></li>').join('') + '</ul></div>' +
+      (pics.length ? '<div class="mn-sec"><h4>사진첩</h4><div class="mn-pics">' + pics.map(([p, t]) => '<a href="' + href(p) + '"><img src="' + esc(t) + '" alt="" loading="lazy"></a>').join('') + '</div></div>' : '') +
+      (L.miniTabs === false ? '' : '<nav class="mn-tabs"><a href="#/">홈</a>' + cats.map(c => '<a href="#/c/' + encodeURIComponent(c) + '">' + esc(c) + '</a>').join('') + '</nav>') + '</div>';
+  }
+  if (L.struct === 'frame') return '<div class="fm-wall">' + list.map(p => { const t = th(p); return '<a href="' + href(p) + '"><span class="fm-pic">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '<span class="fm-tx">' + esc(p.title) + '</span>') + '</span><span class="fm-plq"><b>' + esc(p.title) + '</b><i>' + esc(p.cat) + ' · ' + esc(p.date) + '</i></span></a>'; }).join('') + '</div>';
   if (L.struct === 'feed') return '<div class="fd-grid">' + list.map(p => { const t = !p.locked && !p.priv ? thumbOf(p) : ''; return '<a href="#/p/' + esc(p.id) + '">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '<span class="fd-t">' + esc(p.title) + '</span>') + '<span class="fd-cap"><b>' + esc(p.title) + '</b><i>' + esc(p.date) + '</i></span></a>'; }).join('') + '</div>';
   if (L.struct === 'letter') return list.map(p => '<a class="lt-letter" href="#/p/' + esc(p.id) + '"><span class="mg-k">' + esc(p.date) + ' · ' + esc(p.cat) + '</span><h3>' + esc(p.title) + '</h3><p>' + ex(p) + '</p><span class="lt-more">이어서 읽기 →</span></a>').join('');
   return '<div class="cl-list">' + list.map(p => '<a href="#/p/' + esc(p.id) + '"><span class="mg-k">' + esc(p.cat) + ' · ' + esc(p.date) + '</span><h3>' + esc(p.title) + '</h3><p>' + ex(p) + '</p></a>').join('') + '</div>';
@@ -345,7 +377,7 @@ body.hm-colL #ll-head,body.hm-colR #ll-head{grid-row:1/span 30;position:sticky;t
 }
 /* 홈 구조 */
 #ll-hp{display:none}
-body[data-view=home].st-mag #ll-hp,body[data-view=home].st-classic #ll-hp,body[data-view=home].st-letter #ll-hp,body[data-view=home].st-feed #ll-hp{display:block}
+body[data-view=home][class*=st-] #ll-hp{display:block}
 @media(min-width:861px){
 body.st-mag #ll-hw,body.st-classic #ll-hw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
 body.st-mag.sd-l #ll-hw,body.st-classic.sd-l #ll-hw{grid-template-columns:300px minmax(0,1fr)}body.sd-l #ll-hw #ll-hp{order:2}
@@ -374,6 +406,84 @@ body.st-letter #home-grid .hcol,body.st-feed #home-grid .hcol{display:contents}
 .fd-grid img{width:100%;height:100%;object-fit:cover}.fd-t{display:grid;place-items:center;height:100%;padding:10px;text-align:center;font-size:13px}
 .fd-cap{position:absolute;inset:auto 0 0;padding:20px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;opacity:0;transition:opacity .2s;font-size:12px}.fd-cap i{display:block;font-style:normal;opacity:.7;font-size:10px}
 .fd-grid a:hover .fd-cap{opacity:1}
+
+/* 사이드바 있는 구조 (트랙리스트 · 라벨 · 미니홈피) */
+@media(min-width:861px){
+body.st-track #ll-hw,body.st-label #ll-hw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+body.st-track.sd-l #ll-hw,body.st-label.sd-l #ll-hw{grid-template-columns:300px minmax(0,1fr)}
+body.st-track.sd-3 #ll-hw,body.st-label.sd-3 #ll-hw{grid-template-columns:240px minmax(0,1fr) 240px}
+body.st-track.sd-3 #ll-hw #ll-hp,body.st-label.sd-3 #ll-hw #ll-hp{grid-column:2;grid-row:1}
+body.st-mini #ll-hw{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;align-items:stretch}
+body.st-mini #ll-hw #ll-hp{order:2}
+}
+body.st-track #home-grid,body.st-label #home-grid,body.st-mini #home-grid{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important}
+body.st-track #home-grid .hcol,body.st-label #home-grid .hcol,body.st-mini #home-grid .hcol{display:contents}
+body.st-one #home-grid,body.st-frame #home-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:none!important}
+body.st-one #home-grid .hcol,body.st-frame #home-grid .hcol{display:contents}
+/* 한 장형 */
+.on-page{position:relative;min-height:min(78vh,720px);display:flex;align-items:flex-end;background:var(--card);border:1px solid var(--line);overflow:hidden;margin-bottom:14px}
+.on-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.on-page.has-im::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.78))}
+.on-in{position:relative;z-index:1;padding:clamp(24px,5vw,56px);max-width:760px}
+.on-page.has-im .on-in,.on-page.has-im .on-in h2,.on-page.has-im .on-in p{color:#fff}
+.on-in h2{margin:10px 0 14px;font-size:clamp(30px,6vw,64px);line-height:1.05;color:var(--ink)}
+.on-in p{margin:0;font-size:15px;line-height:1.85;color:var(--body)}
+.on-body{font-size:15px;line-height:1.9;color:inherit}.on-body img{max-width:100%}
+.on-page:has(.on-body){align-items:flex-start;min-height:0}.on-page:has(.on-body) .on-bg{position:static;height:auto;max-height:60vh}.on-page:has(.on-body){flex-direction:column}.on-page:has(.on-body)::after{display:none}.on-page:has(.on-body) .on-in,.on-page:has(.on-body) h2,.on-page:has(.on-body) p{color:var(--tx)}
+.on-go{display:inline-block;margin-top:18px;padding:10px 20px;border:1px solid currentColor;color:inherit;text-decoration:none;font-size:13px;letter-spacing:.1em}
+.on-more{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.on-more a{flex:1 1 180px;padding:12px 14px;background:var(--card);border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:13px}
+.on-more i{display:block;font-style:normal;font:500 10px 'IBM Plex Mono',monospace;color:var(--pri);margin-bottom:4px}
+/* 트랙리스트형 */
+.tk-album{background:var(--card);border:1px solid var(--line);padding:22px;margin-bottom:18px}
+.tk-head{display:flex;gap:20px;align-items:flex-end;margin-bottom:20px}
+.tk-head img,.tk-noimg{width:min(180px,36vw);aspect-ratio:1;object-fit:cover;flex:none;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tk-noimg{display:grid;place-items:center;font-size:54px;background:color-mix(in srgb,var(--pri) 30%,var(--card));color:var(--pri)}
+.tk-head h2{margin:6px 0;font-size:clamp(24px,4vw,40px);line-height:1.1;color:var(--ink)}.tk-head p{margin:0;font-size:13px;color:var(--body);opacity:.8}
+.tk-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.tk-list a{display:flex;align-items:center;gap:14px;padding:11px 8px;color:var(--tx);text-decoration:none;border-bottom:1px solid var(--line)}
+.tk-n,.tk-pl{flex:none;width:26px;text-align:right;font:500 12px 'IBM Plex Mono',monospace;opacity:.6}.tk-pl{display:none;color:var(--pri);opacity:1;font-size:11px}
+.tk-list a:hover{background:color-mix(in srgb,var(--pri) 10%,transparent)}.tk-list a:hover .tk-n{display:none}.tk-list a:hover .tk-pl{display:block}
+.tk-t{flex:1;min-width:0;display:block}.tk-t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink)}.tk-t i{display:block;font-style:normal;font-size:11.5px;opacity:.65}
+.tk-d{flex:none;font:500 11.5px 'IBM Plex Mono',monospace;opacity:.6}
+/* 라벨형 */
+.lb-wrap{display:grid;gap:22px;margin-bottom:18px}
+.lb-tag{display:inline-flex;gap:8px;align-items:center;padding:7px 16px 6px;border-radius:10px 10px 0 0;background:hsl(calc(var(--li)*47 + 320) 60% 70%);color:#1a1a1a;text-decoration:none;font-weight:700;font-size:13px;letter-spacing:.04em}
+.lb-tag em{font-style:normal;font:500 10px 'IBM Plex Mono',monospace;padding:1px 6px;border-radius:99px;background:rgba(0,0,0,.15)}
+.lb-box{border:2px solid hsl(calc(var(--li)*47 + 320) 60% 70%);border-radius:0 10px 10px 10px;background:var(--card);padding:6px 14px}
+.lb-box a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);color:var(--tx);text-decoration:none;font-size:14px}
+.lb-box a:last-child{border-bottom:0}.lb-box b{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb-box span{flex:none;font:500 11px 'IBM Plex Mono',monospace;opacity:.6}
+/* 미니홈피형 */
+body.st-mini[data-view=home] #ll-hw{border:8px solid color-mix(in srgb,var(--pri) 55%,#fff);border-radius:14px;background:color-mix(in srgb,var(--pri) 18%,var(--bg));padding:14px 50px 14px 14px;position:relative;margin-bottom:24px}
+body.st-mini[data-view=home] #ll-hw::before{content:"";position:absolute;left:263px;top:22px;bottom:22px;width:14px;background:repeating-linear-gradient(transparent 0 10px,color-mix(in srgb,var(--pri) 45%,#888) 10px 18px);border-radius:6px;z-index:2}
+body.st-mini #home-grid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-right:10px}
+body.st-mini #ll-hp{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px 16px 26px;position:relative}
+.mn-book{position:relative;min-height:100%}
+.mn-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.mn-top b{color:var(--pri);font-size:15px}.mn-top span{font:500 10.5px 'IBM Plex Mono',monospace;opacity:.55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mn-sec{margin-bottom:16px}.mn-sec h4{margin:0 0 8px;font-size:12px;color:var(--pri);border-bottom:1px dotted var(--line);padding-bottom:5px}
+.mn-sec ul{list-style:none;margin:0;padding:0}.mn-sec li{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:4px 0}
+.mn-sec li a{color:var(--tx);text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mn-sec li a:hover{text-decoration:underline}.mn-c{color:var(--pri)}
+.mn-sec li i{font-style:normal;font:500 10.5px 'IBM Plex Mono',monospace;opacity:.55;flex:none}
+.mn-pics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mn-pics img{width:100%;aspect-ratio:1;object-fit:cover;border:1px solid var(--line);display:block}
+.mn-tabs{position:absolute;right:-56px;top:0;z-index:3;display:flex;flex-direction:column;gap:3px}
+.mn-tabs a{display:block;width:30px;padding:8px 0;writing-mode:vertical-rl;text-align:center;font-size:11px;letter-spacing:.1em;background:color-mix(in srgb,var(--pri) 70%,#fff);color:#fff;text-decoration:none;border-radius:0 6px 6px 0;max-height:90px;overflow:hidden}
+.mn-tabs a:first-child{background:var(--pri)}
+@media(max-width:860px){body.st-mini[data-view=home] #ll-hw{padding:10px;display:flex;flex-direction:column;gap:12px}body.st-mini[data-view=home] #ll-hw::before{display:none}body.st-mini #home-grid{margin:0}.mn-tabs{position:static;flex-direction:row;flex-wrap:wrap;margin-top:8px}.mn-tabs a{writing-mode:horizontal-tb;width:auto;padding:5px 10px;border-radius:6px}}
+/* 프레임형 */
+body.st-frame .wrap{border:var(--frw,22px) solid var(--frc,#6b4a2b);padding:clamp(14px,3vw,30px)!important;margin-top:16px;margin-bottom:16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 14px 40px rgba(0,0,0,.35)}
+body.fr-wood{--frc:#6b4a2b}body.fr-wood .wrap{border-image:repeating-linear-gradient(45deg,#5a3b20 0 6px,#7a5530 6px 14px,#6b4a2b 14px 20px) 22}
+body.fr-gold{--frc:#b8913a}body.fr-gold .wrap{border-image:linear-gradient(135deg,#8a6a20,#f3d77a 30%,#a57d2a 55%,#f0d27a 80%,#7c5d1b) 22}
+body.fr-white{--frc:#f4f1ea;--frw:28px}body.fr-black{--frc:#111;--frw:18px}
+body.fr-thin{--frc:var(--pri);--frw:4px}
+.fm-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,40%),1fr));gap:26px 20px;margin-bottom:24px;align-items:start}
+.fm-wall a{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--tx);text-decoration:none}
+.fm-pic{display:block;width:100%;padding:12px;background:#f7f3ea;border:10px solid var(--frc,#6b4a2b);box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.fm-pic img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.fm-tx{display:grid;place-items:center;aspect-ratio:4/5;padding:10px;text-align:center;color:#333;font-family:'Noto Serif KR',serif;font-size:14px}
+.fm-wall a:hover .fm-pic{transform:rotate(-1deg) scale(1.02);transition:transform .2s}
+.fm-plq{text-align:center;padding:5px 12px;background:linear-gradient(#d9c48c,#b39a5a);color:#2a2112;font-size:12px;border-radius:2px;max-width:100%}
+.fm-plq b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fm-plq i{font-style:normal;font-size:10px;opacity:.75}
 /* 표시줄 */
 .topbar.tb-pill a,.topbar.tb-pill span{padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid var(--line)}
 .topbar.tb-pill a::before{content:"● ";color:var(--pri)}
