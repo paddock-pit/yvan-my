@@ -3,7 +3,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, addDoc, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
-import * as X from './extras.js?v=1218a';
+import * as X from './extras.js?v=1218b';
 
 const C = window.LL_CONFIG;
 const app = initializeApp(C.firebase);
@@ -121,6 +121,7 @@ async function load(){
   const [ps, gs] = await Promise.all([getDocs(pq), getDocs(gq)]);
   D = { ...home, posts: ps.docs.map(d => ({ id: d.id, ...d.data() })), gallery: gs.docs.map(d => ({ id: d.id, ...d.data() })) };
   D.gallery.sort((a, b) => (b.at || 0) - (a.at || 0));
+  if (!isOwner) D.posts = D.posts.filter(p => !p.pubAt || p.pubAt <= Date.now());   // 예약 글은 그 시간 전엔 안 보여요
 }
 async function lockedBody(id){
   const s = await getDoc(doc(db, 'homes', HANDLE, 'locked', id));
@@ -325,6 +326,7 @@ function renderMode(){
     else $('#hcol-' + (w.col === 'l' ? 'l' : w.col === 'c' ? 'c' : 'r')).appendChild(el);
   });
   $('#widget-css').textContent = wcss.join('\n');
+  X.applyFree(M);
   // 배너 위젯이 여러 개면 한 칸 안에 위아래로 쌓아요 (CSS가 같은 자리에 겹쳐 놓는 경우 대비)
   const bns = editing ? [] : [...document.querySelectorAll('#home-grid .sw-banner')];
   if (bns.length > 1){
@@ -342,7 +344,7 @@ function renderMode(){
     sw.setAttribute('aria-label', (O.name || '') + ' 테마로 전환');
   } else sw.hidden = true;
   renderCatbar(); route();
-  X.initPets(M); X.applyFavicon(D);
+  X.initPets(M); X.applyFavicon(D); X.placeSwitch(D);
   if (editing) decorateEdit();
 }
 
@@ -375,7 +377,7 @@ function renderHead(M){
   const pri = M.pri || (HANDLE === 'yvanstadel' ? '' : M.col) || '';
   if (pri) document.body.style.setProperty('--pri', pri); else document.body.style.removeProperty('--pri');
   if (M.bgC) document.body.style.setProperty('--bg', M.bgC); else document.body.style.removeProperty('--bg');
-  X.applyHead(M);
+  X.applyHead(M); X.applyLook(M);
 }
 function renderCatbar(){
   const M = D.modes[mode];
@@ -525,15 +527,16 @@ function openEditor(p, cat, startTab){
           '<label class="wr-tg"><input type="checkbox" id="ed-feat"' + (p.feat ? ' checked' : '') + '><span>대표글</span></label>' +
           '<label class="wr-tg"><input type="checkbox" id="ed-lock"' + (p.locked ? ' checked' : '') + '><span>비밀글 · 제목만 보여요</span></label>' +
           '<label class="wr-tg"><input type="checkbox" id="ed-priv"' + (p.priv ? ' checked' : '') + '><span>비공개 · 나만 보기</span></label>' +
+          '<label class="wr-pf">예약 발행 (비우면 바로)<input type="datetime-local" id="ed-at" value="' + (p.pubAt && p.pubAt > Date.now() ? new Date(p.pubAt - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '') + '"></label>' +
         '</div></div></div>' +
       '<div class="wr-bar" role="toolbar">' +
         tb('bold', '<b>B</b>', '굵게') + tb('italic', '<i>I</i>', '기울임') + tb('underline', '<u>U</u>', '밑줄') + tb('strikeThrough', '<s>S</s>', '취소선') + '<i></i>' +
         '<label class="wr-color" title="글자색"><span>A</span><input type="color" id="ed-color" value="' + esc(ac) + '"></label>' +
         '<label class="wr-color hl" title="형광펜"><span>▬</span><input type="color" id="ed-hl" value="#fff176"></label><i></i>' +
-        tb('formatBlock', 'H', '소제목', 'H2') + tb('formatBlock', 'P', '본문', 'P') + tb('justifyCenter', '≡', '가운데 정렬') + tb('insertUnorderedList', '•', '목록') + '<i></i>' +
+        tb('formatBlock', 'H', '소제목', 'H2') + tb('formatBlock', 'P', '본문', 'P') + tb('insertUnorderedList', '•', '목록') + '<i></i>' +
         '<label class="wr-ib" title="사진 넣기">🖼<input type="file" accept="image/*" multiple hidden id="ed-img"></label>' +
-        '<button type="button" id="ed-link" title="링크">🔗</button>' + tb('formatBlock', '❝', '인용', 'BLOCKQUOTE') + tb('insertHorizontalRule', '—', '구분선') +
-      '</div>' +
+        '<button type="button" id="ed-link" title="링크">🔗</button>' +
+      '</div><div class="wr-bar wr-bar2" id="ed-bar2" role="toolbar"></div>' +
       '<div id="ed-body" class="wr-body" contenteditable="true" data-ph="본문 — 여기에 이야기를 적어 주세요"></div>' +
       '<div class="wr-files" id="ed-files" hidden><div class="wr-fh"><b>📎 첨부파일</b><span>배너 게시판 전용 · 방문자가 다운로드 버튼으로 저장할 수 있어요 (이미지·움짤, 10MB까지)</span>' +
         '<label class="wr-fadd">＋ 파일 추가<input type="file" accept="image/*" multiple hidden id="ed-fin"></label></div><div class="wr-flist" id="ed-flist"></div></div>' +
@@ -578,6 +581,7 @@ function openEditor(p, cat, startTab){
     $('.wr-post', m).hidden = tab !== 'post'; $('.wr-gal', m).hidden = tab !== 'gal';
     $('.wr-go', m).textContent = tab === 'gal' ? '업로드' : '발행';
   });
+  X.writeTools(m, body, { toast, dirty: () => { dirty = true; $('#ed-state', m).textContent = '● 저장 전 · 고치는 중'; markEmpty(); } });
   m.querySelectorAll('[data-cmd]').forEach(b => b.onmousedown = e => { e.preventDefault(); document.execCommand(b.dataset.cmd, false, b.dataset.arg || null); body.focus(); });
   $('#ed-color', m).oninput = e => { body.focus(); document.execCommand('foreColor', false, e.target.value); };
   $('#ed-hl', m).oninput = e => { body.focus(); document.execCommand('hiliteColor', false, e.target.value); };
@@ -606,11 +610,12 @@ function openEditor(p, cat, startTab){
       close(); return;
     }
     const title = $('#ed-title', m).value.trim(); if (!title){ toast('제목을 적어 주세요'); return; }
+    X.flushHtml(m, body);
     const html = body.innerHTML, text = body.innerText.replace(/\s+/g, ' ').trim();
     const locked = $('#ed-lock', m).checked, priv = $('#ed-priv', m).checked;
     const id = isNew ? newId() : p.id;
     const data = { title, sub: $('#ed-sub', m).value.trim(), cat: $('#ed-cat', m).value, date: isNew ? today() : p.date, at: isNew ? Date.now() : (p.at || Date.now()),
-      pinned: $('#ed-pin', m).checked, feat: $('#ed-feat', m).checked, priv, locked, excerpt: locked || priv ? '' : text.slice(0, 120), body: locked ? '' : html, files };
+      pinned: $('#ed-pin', m).checked, feat: $('#ed-feat', m).checked, priv, locked, pubAt: $('#ed-at', m).value ? new Date($('#ed-at', m).value).getTime() : null, excerpt: locked || priv ? '' : text.slice(0, 120), body: locked ? '' : html, files };
     $('.ll-save', m).disabled = true; $('#ed-state', m).textContent = '● 저장하는 중…';
     await setDoc(doc(db, 'homes', HANDLE, 'posts', id), data);
     if (locked) await setDoc(doc(db, 'homes', HANDLE, 'locked', id), { body: html });
@@ -653,7 +658,7 @@ function startEdit(){
   editing = true; document.body.classList.add('ll-editing'); location.hash = '#/';
   $('#own-bar').style.display = 'none';
   const bar = document.createElement('div'); bar.id = 'edit-bar';
-  bar.innerHTML = '<span class="eb-t">위젯 편집 · ' + esc(D.modes[mode].name || mode.toUpperCase()) + ' 테마</span><button type="button" id="eb-add">＋ 위젯 추가</button><button type="button" id="eb-flow"' + (D.modes[mode].autoFlow ? ' class="on2"' : '') + '>자동 정렬 ' + (D.modes[mode].autoFlow ? '켜짐' : '꺼짐') + '</button><button type="button" id="eb-cancel">취소</button><button type="button" id="eb-done" class="on">저장</button>';
+  bar.innerHTML = '<span class="eb-t">위젯 편집 · ' + esc(D.modes[mode].name || mode.toUpperCase()) + ' 테마</span><button type="button" id="eb-add">＋ 위젯 추가</button><button type="button" id="eb-flow"' + (D.modes[mode].autoFlow ? ' class="on2"' : '') + '>자동 정렬 ' + (D.modes[mode].autoFlow ? '켜짐' : '꺼짐') + '</button><button type="button" id="eb-free"' + (D.modes[mode].free ? ' class="on2"' : '') + '>자유 배치 ' + (D.modes[mode].free ? '켜짐' : '꺼짐') + '</button><button type="button" id="eb-cancel">취소</button><button type="button" id="eb-done" class="on">저장</button>';
   document.body.appendChild(bar);
   $('#eb-add').onclick = () => addWidget();
   $('#eb-flow').onclick = () => {
@@ -661,10 +666,17 @@ function startEdit(){
     $('#eb-flow').textContent = '자동 정렬 ' + (M.autoFlow ? '켜짐' : '꺼짐'); $('#eb-flow').classList.toggle('on2', M.autoFlow);
     toast(M.autoFlow ? '위젯을 빈틈 없이 순서대로 쌓아요' : 'CSS가 정한 자리로 돌아가요'); renderMode();
   };
-  const flowSnap = !!D.modes[mode].autoFlow;
-  $('#eb-cancel').onclick = () => { D.modes[mode].side = editSnap; D.modes[mode].autoFlow = flowSnap; endEdit(); };
+  $('#eb-free').onclick = () => {
+    const M = D.modes[mode];
+    if (!M.free) X.captureFree(M);
+    M.free = !M.free;
+    $('#eb-free').textContent = '자유 배치 ' + (M.free ? '켜짐' : '꺼짐'); $('#eb-free').classList.toggle('on2', M.free);
+    toast(M.free ? '위젯 이름표(⠿)를 끌어 아무 데나 놓고, 오른쪽 아래 동그라미로 크기를 바꿔요 · 휴대폰에선 차례로 쌓여요' : '칸 배치로 돌아가요'); renderMode();
+  };
+  const flowSnap = !!D.modes[mode].autoFlow, freeSnap = !!D.modes[mode].free;
+  $('#eb-cancel').onclick = () => { D.modes[mode].side = editSnap; D.modes[mode].autoFlow = flowSnap; D.modes[mode].free = freeSnap; endEdit(); };
   $('#eb-done').onclick = async () => {
-    await updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode + '.side']: D.modes[mode].side, ['modes.' + mode + '.autoFlow']: !!D.modes[mode].autoFlow });
+    await updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode + '.side']: D.modes[mode].side, ['modes.' + mode + '.autoFlow']: !!D.modes[mode].autoFlow, ['modes.' + mode + '.free']: !!D.modes[mode].free });
     toast('위젯 배치를 저장했어요'); endEdit();
   };
   renderMode();
@@ -687,7 +699,8 @@ function decorateEdit(){
     el.prepend(t); el.classList.add('ed-w');
     $('[data-ed=set]', t).onclick = () => widgetSettings(+el.dataset.ix);
     $('[data-ed=del]', t).onclick = async () => { if (await confirmBox('「' + (w.note || w.label || WNAME[w.t] || w.t) + '」 위젯을 지울까요?')){ side.splice(+el.dataset.ix, 1); renderMode(); } };
-    $('.ed-grip', t).addEventListener('pointerdown', e => dragWidget(e, el));
+    $('.ed-grip', t).addEventListener('pointerdown', e => X.freeOn(D.modes[mode]) ? X.freeDrag(e, el, w) : dragWidget(e, el));
+    el.querySelector(':scope > .fx-rs')?.addEventListener('pointerdown', e => X.freeDrag(e, el, w));
   });
   // 홈에 안 보이는 위젯(떠 있는 음악 등)도 고칠 수 있게 목록으로 보여요
   const hidden = side.map((w, i) => ({ w, i })).filter(x => !document.querySelector('#home-grid [data-ix="' + x.i + '"]'));
@@ -864,7 +877,7 @@ function openDeco(startTab){
     const homeFields = X.commit(xd, D, M);
     const cats = catsDraft.split(',').map(x => x.trim()).filter(Boolean);
     if (cats.length) D.cats = cats;
-    await updateDoc(doc(db, 'homes', HANDLE), { ['modes.' + mode]: M, cats: D.cats, ...homeFields });
+    await updateDoc(doc(db, 'homes', HANDLE), { cats: D.cats, ...homeFields });   // modes 통째로 (듀얼 테마 이름·복사 포함)
     return true;
   };
   X.bind(body, xd, () => { if (X.TABS.some(t => t[0] === tab)) draw(); }, {
@@ -1065,6 +1078,7 @@ onAuthStateChanged(auth, async u => {
     // 들어올 때마다 A/B 테마 중 하나를 랜덤으로 (꾸미기에서 켠 홈만)
     let seenG = false; try{ seenG = sessionStorage.getItem('ll-gate-' + HANDLE) === '1'; }catch(e){}
     if (D.rndMode && !seenG && D.modes.a && D.modes.b) mode = Math.random() < .5 ? 'a' : 'b';
+    const pm = X.pickMode(D); if (pm && (D.dualOff || !D.modes.b || !seenG)) mode = pm;   // 듀얼 끔 · 시간에 따라
   }
   renderMode(); ownerBar();
   if (first) gate();
