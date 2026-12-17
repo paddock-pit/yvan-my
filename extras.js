@@ -1,3 +1,4 @@
+import { PRESET_LIST } from './theme.js?v=1218e';
 // Love Lap 꾸미기 더하기 — 헤더 · 입장 화면 · 파비콘 · 스티커 · 픽셀펫
 // app.js 가 불러 써요. 데이터는 모드(A/B)마다 M 안에, 입장 화면 공통 설정은 홈(D)에 있어요.
 
@@ -76,6 +77,7 @@ body.ll-free .ed-tag .ed-grip{cursor:move}
 .fx-rs{display:none}
 body.ll-free.ll-editing .fx-rs{display:block;position:absolute;right:-9px;bottom:-9px;z-index:8;width:20px;height:20px;border-radius:50%;background:var(--pri,#f7b0cd);border:2px solid #111;cursor:nwse-resize;touch-action:none}
 body.ll-free.ll-editing .ed-w.fx-moving{opacity:.85;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+#dual-sw[hidden]{display:none!important}
 /* 화면별 위젯 */
 @media(max-width:760px){.w-vis-pc{display:none!important}}
 @media(min-width:761px){.w-vis-m{display:none!important}}
@@ -100,10 +102,11 @@ body.ll-free.ll-editing .ed-w.fx-moving{opacity:.85;z-index:50;box-shadow:0 12px
 .ld-onhome{padding:9px 14px;border:1px solid #3a3a40;border-radius:999px;background:#232327;color:#e9e7e3;font:600 12px 'Pretendard Variable',sans-serif;cursor:pointer}
 .ld-x{width:34px;height:34px;border:0;background:none;color:#aaa;font-size:18px;cursor:pointer}
 .ld-scroll{flex:1;overflow-y:auto;padding:10px 34px 30px}
-.ld #dc-body{padding:0;max-height:none;overflow:visible}
+.ld-wrap .ld #dc-body{padding:0;max-height:none;overflow:visible}
 .ld-h{margin:6px 0 18px;font:700 26px/1.2 'Pretendard Variable',sans-serif;letter-spacing:-.02em;color:#fff}
 .ld-sub,.ld-sub2{display:flex;gap:18px;border-bottom:1px solid #2c2c31;margin:0 0 20px}
 .ld-sub[hidden]{display:none}
+.ld-sub,.ld-sub2{overflow-x:auto;scrollbar-width:none}.ld-sub::-webkit-scrollbar{display:none}.ld-sub button,.ld-sub2 button{flex:none;white-space:nowrap}
 .ld-sub button,.ld-sub2 button{padding:0 0 10px;border:0;border-bottom:2px solid transparent;background:none;color:#8d8a85;font:600 13px 'Pretendard Variable',sans-serif;cursor:pointer}
 .ld-sub button.on,.ld-sub2 button.on{color:#fff;border-bottom-color:#b9a6ff}
 .ld-foot{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px 22px;border-top:1px solid #2c2c31;background:#18181b}
@@ -137,17 +140,17 @@ body.ll-free.ll-editing .ed-w.fx-moving{opacity:.85;z-index:50;box-shadow:0 12px
 .ld-stat{display:flex;gap:30px;margin:6px 0 16px}.ld-stat span{display:block;font:10px 'IBM Plex Mono',monospace;letter-spacing:.2em;color:#8d8a85}.ld-stat b{font:700 34px 'IBM Plex Mono',monospace;color:#fff}
 .ld-bars{display:flex;align-items:flex-end;gap:4px;height:90px;padding:6px;border:1px solid #2c2c31;border-radius:10px}.ld-bars i{flex:1;background:#b9a6ff;border-radius:3px 3px 0 0;min-height:3px}
 /* 꾸미기 창 안의 입력칸 — 어두운 바탕에 맞게 */
-.ld .dc-tip{color:#8d8a85}
-.ld .ll-f{color:#bdbab4}
-.ld .ll-f input,.ld .ll-f select,.ld .ll-f textarea,.ld .dc-code,.ld textarea{background:#202024;border-color:#34343a;color:#e9e7e3}
-.ld .own-btn,.ld .cm-ic,.ld .dx-seg button,.ld .dx-pal button,.ld .dc-add{background:#232327;color:#e9e7e3;border-color:#3a3a40}
-.ld .dx-seg button.on,.ld .cm-ic.on{background:#e9e7e3;color:#111;border-color:#e9e7e3}
-.ld .dx-sec{color:#fff;border-top-color:#2c2c31}.ld .dx-chk{color:#cfccc6}
-.ld .dx-img,.ld .dx-pet,.ld .dx-box,.ld .cm-row,.ld .dc-banner,.ld .dc-item{background:#202024;border-color:#2f2f34;color:#e9e7e3}
-.ld .cm-row.fixed{background:#1d1d21}.ld .cm-row.sub{background:#1f1f23}
-.ld .cm-row input.cm-n,.ld .cm-row select,.ld .cm-more input[type=text],.ld .dc-item input{background:#18181b;border-color:#34343a;color:#e9e7e3}
-.ld .cm-more,.ld .cm-tag{color:#8d8a85}
-.ld .dx-img .ctl{color:#8d8a85}
+.ld-wrap .ld .dc-tip{color:#8d8a85}
+.ld-wrap .ld .ll-f{color:#bdbab4}
+.ld-wrap .ld .ll-f input,.ld-wrap .ld .ll-f select,.ld-wrap .ld .ll-f textarea,.ld-wrap .ld .dc-code,.ld-wrap .ld textarea{background:#202024;border-color:#34343a;color:#e9e7e3}
+.ld-wrap .ld .own-btn,.ld-wrap .ld .cm-ic,.ld-wrap .ld .dx-seg button,.ld-wrap .ld .dx-pal button,.ld-wrap .ld .dc-add{background:#232327;color:#e9e7e3;border-color:#3a3a40}
+.ld-wrap .ld .dx-seg button.on,.ld-wrap .ld .cm-ic.on{background:#e9e7e3;color:#111;border-color:#e9e7e3}
+.ld-wrap .ld .dx-sec{color:#fff;border-top-color:#2c2c31}.ld .dx-chk{color:#cfccc6}
+.ld-wrap .ld .dx-img,.ld-wrap .ld .dx-pet,.ld-wrap .ld .dx-box,.ld-wrap .ld .cm-row,.ld-wrap .ld .dc-banner,.ld-wrap .ld .dc-item{background:#202024;border-color:#2f2f34;color:#e9e7e3}
+.ld-wrap .ld .cm-row.fixed{background:#1d1d21}.ld .cm-row.sub{background:#1f1f23}
+.ld-wrap .ld .cm-row input.cm-n,.ld-wrap .ld .cm-row select,.ld-wrap .ld .cm-more input[type=text],.ld-wrap .ld .dc-item input{background:#18181b;border-color:#34343a;color:#e9e7e3}
+.ld-wrap .ld .cm-more,.ld-wrap .ld .cm-tag{color:#8d8a85}
+.ld-wrap .ld .dx-img .ctl{color:#8d8a85}
 @media(max-width:760px){
   .ll-modal.ld-wrap{padding:0}
   .ld-wrap>.ll-sheet{height:100%;border-radius:0}
@@ -179,6 +182,31 @@ body.ll-free.ll-editing .ed-w.fx-moving{opacity:.85;z-index:50;box-shadow:0 12px
 .head.hd-full{width:100vw;max-width:none;margin-left:calc(50% - 50vw);border-left:0;border-right:0}
 .head.hd-contain .bgimg{background-size:contain;background-repeat:no-repeat}
 .head.hd-round{border-radius:18px}
+.head.hd-light .shade{background:linear-gradient(180deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.8))}
+.head.hd-light .in .over,.head.hd-light .in h1,.head.hd-light .in .sub{color:var(--hdTc,#222)}
+.head.hd-nobg{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.head.hd-ratio .bgimg{background-size:cover}
+.head .sub{white-space:pre-line}
+/* 입장 화면 모양 · 배치 */
+#view-gate.gp-cc{align-items:center;justify-content:center}#view-gate.gp-bc{align-items:flex-end;justify-content:center;padding-bottom:12vh}#view-gate.gp-tc{align-items:flex-start;justify-content:center;padding-top:12vh}
+#view-gate.gp-lt{align-items:flex-start;justify-content:flex-start;padding:9vh 8vw}#view-gate.gp-rt{align-items:flex-start;justify-content:flex-end;padding:9vh 8vw}
+#view-gate.gp-lb{align-items:flex-end;justify-content:flex-start;padding:9vh 8vw}#view-gate.gp-rb{align-items:flex-end;justify-content:flex-end;padding:9vh 8vw}
+#view-gate.gp-lt .enter-box,#view-gate.gp-lb .enter-box{align-items:flex-start;text-align:left}#view-gate.gp-rt .enter-box,#view-gate.gp-rb .enter-box{align-items:flex-end;text-align:right}
+#view-gate.gs-keyhole #gate-go{border:0;border-bottom:1px solid var(--gb,#fff);border-radius:0;background:none;padding:10px 4px;min-width:200px;text-align:left}
+#view-gate.gs-keyhole #gate-go::after{content:"  →";float:right}
+#view-gate.gs-card .enter-box{padding:34px 40px;border:1px solid rgba(255,255,255,.25);border-radius:18px;background:rgba(20,20,24,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#view-gate.gs-term .enter-box,#view-gate.gs-termbare .enter-box{font-family:'IBM Plex Mono',monospace;align-items:flex-start;text-align:left}
+#view-gate.gs-term .enter-box{min-width:min(460px,86vw);padding:44px 24px 22px;background:#0b0d0b;border:1px solid #2e3a2e;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#view-gate.gs-term .enter-box::before{content:"● ● ●";position:absolute;left:14px;top:12px;font-size:10px;letter-spacing:4px;color:#5a6a5a}
+#view-gate.gs-term #enter-text,#view-gate.gs-termbare #enter-text{font:500 16px/1.6 'IBM Plex Mono',monospace}
+#view-gate.gs-term #enter-text::before,#view-gate.gs-termbare #enter-text::before{content:"> ";color:var(--gb,#7f7)}
+#view-gate.gs-term #gate-go,#view-gate.gs-termbare #gate-go{border-radius:0;background:none;border:0;padding:4px 0;font-family:'IBM Plex Mono',monospace;letter-spacing:.1em}
+#view-gate.gs-term #gate-go::before,#view-gate.gs-termbare #gate-go::before{content:"[ "}#view-gate.gs-term #gate-go::after,#view-gate.gs-termbare #gate-go::after{content:" ]_";animation:gtBlink 1s steps(1) infinite}
+@keyframes gtBlink{50%{opacity:.3}}
+#view-gate.gs-ticket .enter-box{padding:30px 46px;background:#f6efe2;color:#2a2520!important;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.45);-webkit-mask:radial-gradient(circle 12px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 12px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat}
+#view-gate.gs-ticket .enter-box *{color:#2a2520!important}
+#view-gate.gs-ticket #gate-go{border:1px dashed #2a2520;background:none;border-radius:4px}
+#view-gate.gs-ticket #gate-name::before{content:"ADMIT ONE · ";opacity:.6}
 .head .in .over,.head .in h1,.head .in .sub{color:var(--hdTc,inherit)}
 .head h1{font-size:var(--hdFs,clamp(21px,4vw,29px))}
 /* 꾸미기 창 안 */
@@ -205,6 +233,8 @@ body.ll-free.ll-editing .ed-w.fx-moving{opacity:.85;z-index:50;box-shadow:0 12px
 .dx-pal button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border:1px solid #e1ddd6;border-radius:12px;background:#fff;cursor:pointer;font:600 11px 'Pretendard Variable',sans-serif;color:#555}
 .dx-pal i{width:100%;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--a) 0 45%,var(--b) 45% 72%,var(--c) 72%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .dx-cols{display:grid;grid-template-columns:repeat(2,1fr);gap:0 12px}
+.dx-in{display:block;width:100%;box-sizing:border-box;padding:10px 12px;margin:0 0 12px;border:1px solid #d8d4cf;border-radius:8px;font:16px 'Pretendard Variable',sans-serif;background:#fff;color:#222}
+.ld-wrap .ld .dx-in{background:#202024;border-color:#34343a;color:#e9e7e3}
 .dx-fav{display:flex;align-items:center;gap:10px;margin:0 0 12px}.dx-fav img{width:32px;height:32px;border-radius:6px;border:1px solid #ddd;object-fit:cover}
 `;
 function ensureCss(){
@@ -214,11 +244,23 @@ function ensureCss(){
 }
 
 /* ───────── 헤더 꾸밈 (renderHead 다음에 불러요) ───────── */
-export function applyHead(M){
+export function applyHead(M, D, handle){
   ensureCss();
   const hd = $('#ll-head'); if (!hd) return;
   const H = M.head || {};
-  ['ht-lb', 'ht-cb', 'ht-cc', 'ht-lt', 'ht-ct', 'ht-rb', 'no-text', 'no-shade', 'hd-full', 'hd-contain', 'hd-round'].forEach(c => hd.classList.remove(c));
+  ['ht-lb', 'ht-cb', 'ht-cc', 'ht-lt', 'ht-ct', 'ht-rb', 'no-text', 'no-shade', 'hd-full', 'hd-contain', 'hd-round', 'hd-light', 'hd-nobg', 'hd-ratio'].forEach(c => hd.classList.remove(c));
+  // 이름 · 라벨 (새 꾸미기 창에서 정한 홈만)
+  if ('overShape' in H){
+    const ov = $('#pg-over'); if (ov) ov.textContent = ((H.overShape || '') + ' ' + (H.over || '@' + String(handle || '').toUpperCase())).trim();
+  }
+  const nm = $('#pg-name'); if (nm && !H.name && D && D.name && ('overShape' in H)) nm.textContent = D.name;
+  if (H.grad === 'light') hd.classList.add('hd-light');
+  if (H.grad === 'none') hd.classList.add('no-shade');
+  if (H.noBg) hd.classList.add('hd-nobg');
+  if (H.fit === 'ratio' && (H.imgs || [])[0]){
+    hd.classList.add('hd-ratio');
+    const im = new Image(); im.onload = () => { const h = Math.round(hd.clientWidth * im.naturalHeight / im.naturalWidth); hd.style.setProperty('--headH', h + 'px'); hd.style.minHeight = h + 'px'; }; im.src = H.imgs[0].img;
+  } else hd.style.minHeight = '';
   hd.classList.add('ht-' + (H.pos || 'lb'));
   if (H.hideText) hd.classList.add('no-text');
   if (H.shade === false) hd.classList.add('no-shade');
@@ -244,7 +286,10 @@ export function placeSwitch(D){
 }
 
 /* ───────── 파비콘 ───────── */
-export function applyFavicon(D){
+export function applyFavicon(D, M){
+  let ap = $('link[rel="apple-touch-icon"]');
+  const apSrc = D.appIcon === 'img' ? D.appIconImg : D.appIcon === 'logo' ? '' : ((M && M.enterImg) || (M && M.head && (M.head.imgs || [])[0] && M.head.imgs[0].img) || '');
+  if (apSrc){ if (!ap){ ap = document.createElement('link'); ap.rel = 'apple-touch-icon'; document.head.appendChild(ap); } ap.href = apSrc; } else if (ap) ap.remove();
   let l = $('link[rel~="icon"]');
   if (!D.fav){ if (l && l.dataset.ll) l.remove(); return; }
   if (!l){ l = document.createElement('link'); l.rel = 'icon'; document.head.appendChild(l); }
@@ -445,7 +490,7 @@ export function applyLook(M){
 }
 
 /* ───────── 꾸미기 창: 헤더 · 입장 · 스티커·펫 ───────── */
-export const TABS = [['head', '헤더'], ['gate', '입장 화면'], ['look', '테마·글씨'], ['bg', '배경'], ['dual', '듀얼 테마'], ['stk', '스티커·펫']];
+export const TABS = [['struct', '구조·헤더'], ['font', '글씨'], ['color', '색'], ['list', '글·목록'], ['shape', '모양·화면'], ['fx', '효과·커서'], ['reset', '초기화'], ['name', '이름'], ['icon', '아이콘'], ['lock', '공개'], ['head', '헤더'], ['gate', '입장 화면'], ['look', '테마·글씨'], ['bg', '배경'], ['dual', '듀얼 테마'], ['stk', '스티커·펫']];
 
 // 꾸미기 창을 열 때 한 번 만들어요 — 저장 전까지는 여기만 고쳐요
 export function makeDraft(D, M){
@@ -457,7 +502,8 @@ export function makeDraft(D, M){
     stickers: JSON.parse(JSON.stringify(M.stickers || [])), stkOff: !!M.stkOff, stkHideM: !!M.stkHideM, stkHome: !!M.stkHome,
     pets: JSON.parse(JSON.stringify(M.pets || [])), petSz: +M.petSz || 1, petSpd: +M.petSpd || 1, petSay: M.petSay || '', petOff: !!M.petOff,
     gate: JSON.parse(JSON.stringify(D.gate || {})), gateBtn: D.gateBtn ?? 'ENTER', gateTag: D.gateTag ?? '', fav: D.fav || '',
-    name: D.name || '', modeName: M.name || 'A', curMode: Object.keys(D.modes).find(k => D.modes[k] === M) || 'a',
+    appIcon: D.appIcon || '', appIconImg: D.appIconImg || '', private: !!D.private,
+    name: D.name || '', modeName: M.name || 'A', cats: (D.cats || []).slice(), curMode: Object.keys(D.modes).find(k => D.modes[k] === M) || 'a',
     dual: {
       on: !!D.modes.b && !D.dualOff, def: D.rndMode ? 'rnd' : D.timeMode?.on ? 'time' : (D.def || 'a'),
       tm: { day: 7, night: 19, dayM: 'a', ...(D.timeMode || {}) }, swPos: D.swPos || 'r', swY: D.swY ?? 24,
@@ -469,6 +515,8 @@ export function makeDraft(D, M){
   };
 }
 
+const sel = (k, v, label, opts) => '<label class="ll-f">' + label + '<select data-x="' + k + '">' + opts.map(([a, n]) => '<option value="' + esc(a) + '"' + (String(v ?? '') === String(a) ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>';
+const tip = t => '<p class="dc-tip" style="margin:-6px 0 12px">' + t + '</p>';
 const chk = (k, on, label) => '<label class="dx-chk"><input type="checkbox" data-x="' + k + '"' + (on ? ' checked' : '') + '>' + label + '</label>';
 const seg = (k, cur, list) => '<div class="dx-seg" data-xs="' + k + '">' + list.map(([v, n]) => '<button type="button" data-v="' + v + '"' + (String(cur) === String(v) ? ' class="on"' : '') + '>' + n + '</button>').join('') + '</div>';
 const txt = (k, v, label, ph = '') => '<label class="ll-f">' + label + '<input data-x="' + k + '" value="' + esc(v) + '" placeholder="' + esc(ph) + '"></label>';
@@ -478,8 +526,125 @@ const col = (k, v, label) => '<label class="ll-f">' + label + '<span style="disp
 
 export function section(tab, X){
   const H = X.head;
+  const L = X.look || {};
+  const fsel2 = (k, v, label, def) => '<label class="ll-f">' + label + '<select data-x="look.' + k + '">' + FONTS.map(([n, css]) => '<option value="' + esc(css) + '"' + ((v || '') === css ? ' selected' : '') + '>' + esc(css ? n : def) + '</option>').join('') +
+    (L.myFont && L.myFont.url ? '<option value="\'LLMyFont\',sans-serif"' + (v === "'LLMyFont',sans-serif" ? ' selected' : '') + '>내 글꼴 — ' + esc(L.myFont.name || '올린 글꼴') + '</option>' : '') + '</select></label>';
+  const POS9 = [['', '기본 (테마대로)'], ['lb', '왼쪽 아래'], ['lt', '왼쪽 위'], ['ct', '가운데 위'], ['rt', '오른쪽 위'], ['lc', '왼쪽 중앙'], ['cc', '정중앙'], ['rc', '오른쪽 중앙'], ['cb', '가운데 아래'], ['rb', '오른쪽 아래']];
+  if (tab === 'struct'){
+    return '<div class="dx-sec">프리셋</div>' + sel('look.preset', L.preset || '', '프리셋', PRESET_LIST) +
+      (L.preset === 'news' ? chk('look.newsPhoto', L.newsPhoto, '마스트헤드 아래 헤더 사진 보이기 — 옛 신문은 기본으로 제호만 씁니다') : '') +
+      '<div class="dx-sec">구조</div>' + sel('look.struct', L.struct || '', '홈 구조', [['', '갠홈형 (위젯 그리드 — 지금 구조)'], ['mag', '매거진형 (넓은 표지 칸 · 기본 2열)'], ['classic', '클래식 블로그형 (글 목록이 메인)'], ['letter', '레터형 (좁은 한 칼럼 · 글이 편지처럼 · 위젯은 아래로)'], ['feed', '피드형 (사진 격자 · 위젯은 아래로)']]) +
+      (L.struct ? '<div class="dx-row">' + num('look.homeN', L.homeN || 6, '홈에 보일 글', 1, 30) + sel('look.homeSrc', L.homeSrc || '', '어떤 글', [['', '최신 글'], ['feat', '대표글 ★'], ['cat', '한 카테고리의 최신 글']]) + '</div>' +
+        (L.homeSrc === 'cat' ? sel('look.homeCat', L.homeCat || '', '카테고리', (X.cats || []).map(c => [c, c])) : '') : '') +
+      (L.struct === 'mag' ? sel('look.magCards', L.magCards || '', '가로 카드', [['', '2편'], ['4', '4편'], ['none', '없음']]) + chk('look.magEx', L.magEx !== false, '본문 미리보기 보이기') : '') +
+      (L.struct === 'letter' || L.struct === 'feed' ? sel('look.belowCols', L.belowCols || '', '아래 위젯 한 줄에', [['', '1개'], ['2', '2개'], ['3', '3개'], ['4', '4개']]) : '') +
+      (L.struct === 'mag' || L.struct === 'classic' ? sel('look.side', L.side || '', '사이드바', [['', '2열 — 위젯 오른쪽'], ['l', '2열 — 위젯 왼쪽'], ['3', '3열 — 양쪽 위젯']]) + chk('look.sideStick', L.sideStick, '사이드 위젯 따라오기') : '') +
+      '<div class="dx-sec">표시줄 (오른쪽 위 LOVE LAP · @핸들)</div>' + sel('look.topbar', L.topbar || '', '모양', [['', '글자만 (기본)'], ['pill', '알약 — 둥근 칸 · 테마색 점'], ['glass', '유리 — 반투명 블러'], ['label', '라벨지 — 칸칸이 · 첫 칸 테마색']]) +
+      sel('look.topPos', L.topPos || '', '자리', [['', '오른쪽 위 (기본)'], ['lt', '왼쪽 위'], ['lb', '왼쪽 아래'], ['rb', '오른쪽 아래']]) + chk('look.topFold', L.topFold, '접어두기 (마우스를 올리면 펼쳐져요)') +
+      '<div class="dx-sec">헤더</div>' + sel('look.hdMode', L.hdMode || '', '헤더', [['', '가로 (상단 와이드)'], ['vert', '세로 (사이드 프로필형)'], ['colL', '세로 칼럼 — 왼쪽 (사진이 옆에 세로로 · 스크롤 따라옴)'], ['colR', '세로 칼럼 — 오른쪽'], ['none', '헤더 없음']]) +
+      sel('look.hdLay', L.hdLay || '', '헤더 배치', [['', '기본 (좌하단 제목)'], ['center', '센터'], ['card', '명함 (겹친 카드)'], ['split', '스플릿 (정보 | 사진)'], ['minimal', '미니멀 (사진 숨기고 글자만)'], ['mag', '매거진 (큰 제목)']]) +
+      '<div class="dx-row">' + sel('look.hdBorder', L.hdBorder || '', '헤더 테두리', [['', '보임 (기본)'], ['none', '없음']]) + sel('look.hdDeco', L.hdDeco || '', '헤더 장식', [['', '기본'], ['none', '없음'], ['band', '상단 띠 + 라벨'], ['double', '이중선'], ['film', '필름'], ['stamp', '스탬프 (점선)'], ['scan', '스캔라인']]) + '</div>' +
+      (L.hdDeco === 'band' || L.hdDeco === 'scan' ? txt('look.hdBand', L.hdBand, '띠 · 스캔 라벨', '예: ● REC  CH.900') : '') +
+      '<div class="dx-sec">헤더 효과</div><div class="dx-row">' + sel('look.hdTrans', L.hdTrans || '', '여러 장 전환', [['', '크로스페이드 (기본)'], ['none', '없음 (바로)'], ['slide', '슬라이드'], ['kb', '켄 번즈 (천천히 확대)'], ['blur', '블러'], ['black', '암전'], ['wipe', '와이프']]) +
+      sel('look.hdSec', L.hdSec || '', '간격', [['', '기본'], ['3', '3초'], ['5', '5초'], ['8', '8초'], ['12', '12초']]) + '</div>' +
+      '<div class="dx-row">' + sel('look.hdLayer', L.hdLayer || '', '레이어', [['', '없음'], ['fog', '안개 (옆으로 흐름)'], ['glow', '아래 빛 (숨쉬듯)']]) +
+      sel('look.hdName', L.hdName || '', '이름 글자', [['', '없음'], ['type', '타자기'], ['wave', '물결'], ['neon', '네온 깜빡'], ['holo', '홀로그램'], ['glitch', '글리치'], ['shimmer', '아른거림']]) + '</div>' +
+      '<div class="dx-sec">헤더에 보일 것</div>' + chk('look.hdShowName', L.hdShowName !== false, '홈 이름') + chk('look.hdShowOver', L.hdShowOver !== false, '계정 줄 (라벨)') + chk('look.hdShowSub', L.hdShowSub !== false, '부제') +
+      '<div class="dx-sec">헤더 글자 크기 (px · 비우면 기본)</div><div class="dx-row">' + num('look.hdFsName', L.hdFsName || 29, '이름', 14, 120) + num('look.hdFsOver', L.hdFsOver || 9, '계정 줄', 7, 30) + num('look.hdFsSub', L.hdFsSub || 12, '부제', 8, 40) + '</div>' +
+      '<div class="dx-sec">헤더 글씨색</div><div class="dx-row">' + col('look.hdCOver', L.hdCOver, '계정 줄') + col('look.hdCSub', L.hdCSub, '부제') + col('look.hdCDday', L.hdCDday, '디데이') + '</div>' +
+      '<div class="dx-sec">헤더 위치</div>' + sel('look.hdPos', L.hdPos || '', '이름 블록', POS9);
+  }
+  if (tab === 'font'){
+    const PACKS = [["'Noto Serif KR',serif", "'Pretendard Variable',Pretendard,sans-serif", '단정한 소설명조 + 고딕'], ["'Nanum Myeongjo',serif", "'Nanum Myeongjo',serif", '고전 문학명조 + 명조'], ["'Black Han Sans',sans-serif", "'Pretendard Variable',Pretendard,sans-serif", '잡지고딕 + 고딕'], ["'IBM Plex Mono',monospace", "'Noto Serif KR',serif", '타자기모노 + 명조']];
+    return '<div class="dx-sec">글꼴 묶음</div><div class="dx-seg">' + PACKS.map((p, i) => '<button type="button" data-xact="fpack:' + i + '">' + p[2] + '</button>').join('') + '</div>' + tip('묶음을 고르면 아래 제목 · 본문 글꼴이 한 번에 바뀝니다. 따로 정하려면 아래에서 각각 고르세요.') +
+      fsel2('font', L.font, '본문 글꼴', '본문 — 기본') + fsel2('tfont', L.tfont, '제목 글꼴', '제목 — 본문과 같게') +
+      '<div class="dx-row">' + fsel2('mfont', L.mfont, '카테고리 바 글꼴', '카테고리 바 — 기본 (모노)') + num('look.mfs', L.mfs || 11, '크기', 8, 20) + '</div>' +
+      '<div class="dx-row">' + fsel2('wfont', L.wfont, '위젯 제목 글꼴', '위젯 제목 — 기본 (모노)') + num('look.wfs', L.wfs || 11, '크기', 8, 24) + '</div>' +
+      tip('고딕 · 명조 같은 글꼴은 모노보다 작아 보여서 11~13px쯤이 알맞아요') +
+      '<div class="dx-sec">내 글꼴 올리기</div><div class="dx-row"><label class="ll-f">글꼴 이름 (선택)<input data-x="look.myFont.name" value="' + esc((L.myFont || {}).name || '') + '"></label></div>' +
+      '<label class="own-btn">파일 고르기 (.ttf · .otf · .woff2)<input type="file" accept=".ttf,.otf,.woff,.woff2" hidden data-xup="myFont"></label>' + ((L.myFont || {}).url ? ' <span class="dc-tip">✓ 올라가 있어요 — 위 글꼴 목록 맨 아래 「내 글꼴」로 고를 수 있어요</span>' : '');
+  }
+  if (tab === 'color'){
+    const C = L.c || {}, T = L.tc || {};
+    return '<div class="dx-sec">테마</div>' + seg('look.tone', L.tone || 'dark', [['dark', '어둡게'], ['light', '밝게']]) +
+      '<div class="dx-sec">색 묶음</div><div class="dx-pal">' + PALETTES.map(([k, n, c]) => '<button type="button" data-pal="' + k + '" style="--a:' + c.bg + ';--b:' + c.card + ';--c:' + c.pri + ';--t:' + c.tx + '"><i></i><span>' + n + '</span></button>').join('') + '</div>' +
+      '<div class="dx-sec">홈 색 · 포인트 색</div><div class="dx-row">' + col('look.c.bg', /^#/.test(C.bg || '') ? C.bg : '', '홈 색') + col('look.c.pri', /^#/.test(C.pri || '') ? C.pri : '', '포인트 색') + '</div>' + tip('홈 전체가 이 색으로') +
+      '<div class="dx-sec">카드</div>' + sel('look.cardSkin', L.cardSkin || '', '카드', [['', '기본'], ['glass', '투명 (유리)'], ['paper', '종이 (그림자 · 살짝 기울기)'], ['line', '선만 (배경 없이 테두리)'], ['nolabel', '라벨 없이 (제목 줄 빼고 내용만)']]) +
+      chk('look.motion', L.motion, '움직임 — 링크 · 화면 페이드 · 읽기 진행 바') +
+      '<div class="dx-row">' + col('look.c.card', /^#/.test(C.card || '') ? C.card : '', '카드 색') + col('look.c.line', /^#/.test(C.line || '') ? C.line : '', '선 색') + '</div>' +
+      num('look.contrast', L.contrast || 0, '글자 대비', 0, 60, 5) + tip('배경 사진이 밝거나 덮개를 옅게 둬서 글자가 묻힐 때 오른쪽으로') +
+      '<div class="dx-sec">글씨 색 — 정하지 않은 건 테마 색 그대로</div><div class="dx-cols">' +
+      col('look.tc.name', T.name, '홈 이름') + col('look.tc.wt', T.wt, '위젯 제목') + col('look.tc.tab', T.tab, '카테고리 탭') + col('look.tc.lt', T.lt, '목록 제목') + col('look.tc.pt', T.pt, '글 제목') + col('look.tc.body', T.body, '본문 글씨') + col('look.tc.btn', T.btn, '버튼') +
+      col('look.c.tx', /^#/.test(C.tx || '') ? C.tx : '', '기본 글자') + '</div><button type="button" class="own-btn" data-xact="colreset">색 전부 기본으로</button>';
+  }
+  if (tab === 'list'){
+    return '<div class="dx-sec">카테고리</div><div class="dx-row">' + sel('look.catPos', L.catPos || '', '자리', [['', '상단 알약 바'], ['side', '사이드 위젯 (위 바 숨김 · 메뉴 위젯으로)']]) +
+      sel('look.catShape2', L.catShape2 || '', '모양', [['', '모양 — 기본'], ['square', '네모'], ['folder', '탭 폴더'], ['bracket', '브래킷 [ ]'], ['dot', '점 구분 ·'], ['vtoc', '세로 목차']]) + '</div>' +
+      '<div class="ll-f" style="margin-bottom:6px">탭 모양 (알약 · 글씨만 · 목록)</div>' + seg('catShape', X.catShape || '', [['', '그대로'], ['pill', '알약'], ['text', '글씨만'], ['list', '목록']]) +
+      chk('look.mHide', L.mHide, '메뉴 줄 숨기기') +
+      sel('look.catSel', L.catSel || '', '선택 표시', [['', '기본'], ['soft', '연하게 (글자색만)'], ['none', '없음']]) +
+      '<div class="dx-row">' + sel('look.mAlign', L.mAlign || '', '자리 맞춤', [['', '그대로'], ['flex-start', '왼쪽'], ['center', '가운데'], ['flex-end', '오른쪽']]) + '</div>' +
+      '<div class="dx-sec">본문</div><div class="dx-row">' + sel('look.quote', L.quote || '', '인용', [['', '기본 (세로선)'], ['quote', '따옴표'], ['letter', '편지지']]) + num('look.fs', L.fs || 15.5, '본문 크기', 12, 22, .5) + '</div>' +
+      '<div class="dx-row">' + sel('look.lh', L.lh || '', '줄간격', [['', '보통 (1.95)'], ['1.7', '촘촘 (1.7)'], ['1.85', '조금 촘촘 (1.85)'], ['2.3', '넓게 (2.3)']]) +
+      sel('look.para', L.para || '', '문단 간격', [['', '보통 (1em)'], ['.5em', '좁게 (0.5em)'], ['1.5em', '조금 넓게 (1.5em)'], ['1.9em', '한 줄 (빈 줄 하나만큼)']]) + '</div>' +
+      '<div class="dx-row">' + sel('look.link', L.link || '', '링크', [['', '기본 (밑줄)'], ['draw', '밑줄이 그려짐'], ['mark', '형광펜'], ['pri', '포인트색 글자']]) +
+      sel('look.bodyW', L.bodyW || '', '본문 폭', [['', '카드 가득'], ['640', '좁게 (640px)'], ['760', '보통 (760px)']]) + '</div>' +
+      chk('look.sel', L.sel, '드래그 색 — 포인트색') + chk('look.talk', L.talk, '대사 이름 강조 — 「이름: 대사」 줄의 이름을 포인트색 굵게') +
+      '<div class="dx-sec">갤러리</div><div class="dx-row">' + sel('look.galCols', L.galCols || '', '한 줄', [['1', '1장 (크게)'], ['2', '2장'], ['', '기본'], ['3', '3장'], ['4', '4장']]) +
+      sel('look.galRatio', L.galRatio || '', '비율', [['', '정사각 (기본)'], ['43', '4:3'], ['wide', '가로 와이드'], ['tall', '세로'], ['orig', '원본 그대로'], ['masonry', '벽돌형 — 핀터레스트처럼']]) + '</div>';
+  }
+  if (tab === 'shape'){
+    return '<div class="dx-sec">모양 세트</div>' + '<div class="dx-seg">' + [['round', '둥근 세트'], ['square', '각진 세트'], ['under', '밑줄 세트'], ['term', '터미널 세트']].map(([k, n]) => '<button type="button" data-xact="shape:' + k + '">' + n + '</button>').join('') + '</div>' + tip('아래 항목을 한 번에 바꿔요') +
+      '<div class="dx-row">' + sel('look.corner', L.corner || '', '모서리', [['', '테마대로'], ['round', '둥글게'], ['soft', '살짝 각지게'], ['sharp', '뾰족하게']]) +
+      sel('look.scroll', L.scroll || '', '스크롤바', [['', '가는 알약 (기본)'], ['dot', '동그란 점'], ['line', '얇은 선'], ['rail', '레일 (선 위 손잡이)'], ['grad', '그라데이션'], ['hide', '숨기기']]) +
+      sel('look.btn', L.btn || '', '버튼', [['', '테마대로'], ['pill', '알약'], ['square', '네모'], ['text', '글자만 (밑줄)']]) + '</div>' +
+      '<div class="dx-row">' + num('look.w', L.w || 1240, '홈 폭 (px)', 640, 1800, 20) + num('look.rad', L.rad ?? 0, '모서리 둥글기 (직접)', 0, 32) + '</div>' + chk('look.noLine', L.noLine, '카드 테두리 선 없애기') +
+      '<div class="dx-sec">글 목록</div><div class="dx-row">' + sel('look.row', L.row || '', '줄 모양', [['', '기본 (카드)'], ['num', '번호 목차 (01 02 03)'], ['dots', '점 리더 (제목 ····· 날짜)'], ['card', '둥근 카드'], ['minimal', '미니멀 (글자만)'], ['leftline', '왼쪽 선']]) +
+      sel('look.order', L.order || '', '글 순서', [['', '최신순 (기본)'], ['old', '오래된 순 (1화부터)']]) + sel('look.divider', L.divider || '', '구분선', [['', '기본'], ['soft', '연하게'], ['dotted', '점선'], ['dashed', '끊긴 선'], ['pri', '포인트 색'], ['none', '없음']]) + '</div>' +
+      '<div class="dx-row">' + col('look.cDate', L.cDate, '날짜') + col('look.cCat', L.cCat, '카테고리 칩') + '</div>' +
+      chk('look.hideCat', L.hideCat, '목록에서 카테고리 칩 숨기기') + chk('look.hideThumb', L.hideThumb, '사진 격자 목록에서 썸네일 숨기기') +
+      '<div class="dx-sec">페이지</div><div class="dx-row">' + num('look.perPage', L.perPage || 12, '한 페이지에', 4, 60) + sel('look.pageSt', L.pageSt || '', '페이지 번호', [['', '둥근 네모 (기본)'], ['pill', '알약'], ['square', '네모'], ['num', '숫자만 (밑줄)'], ['dot', '점']]) + '</div>' +
+      '<div class="dx-sec">글 읽기 화면</div><div class="dx-row">' + sel('look.postHead', L.postHead || '', '글 상단', [['', '기본'], ['cover', '표지형 (큰 가운데 제목)'], ['news', '신문 헤드라인'], ['ticket', '티켓']]) +
+      sel('look.postBorder', L.postBorder === false ? 'no' : '', '글 카드 테두리', [['', '보임 (기본)'], ['no', '없음']]) + sel('look.frame', L.frame || '', '사진 액자', [['', '없음'], ['polaroid', '폴라로이드'], ['film', '필름'], ['round', '둥근 그림자'], ['thin', '얇은 선']]) + '</div>';
+  }
+  if (tab === 'fx'){
+    return '<div class="dx-sec">커서 효과</div><div class="dx-row">' + sel('look.cursorFx', L.cursorFx || '', '효과', [['', '없음'], ['sparkle', '✨ 반짝이 — 스파클'], ['heart', '💗 하트 뿅뿅'], ['bubble', '🫧 거품 — 몽글몽글']]) + col('look.cursorFxC', L.cursorFxC, '색 (비우면 테마색)') + '</div>' +
+      '<div class="dx-sec">클릭 소리</div><div class="dx-row">' + sel('look.snd', L.snd || '', '소리', [['', '없음'], ['click', '마우스 클릭'], ['key', '키보드'], ['tap', '부드러운 탭'], ['beep', '전자음'], ['pop', '거품 터짐'], ['reload', '장전'], ['shutter', '카메라 셔터'], ['8bit', '8비트 선택음'], ['gb', '게임보이 커서'], ['glass', '유리 구슬'], ['drop', '물방울'], ['custom', '직접 올린 소리']]) +
+      num('look.sndV', L.sndV ?? 40, '크기', 0, 100, 5) + '</div>' + (L.snd === 'custom' ? '<label class="own-btn">소리 파일 (mp3 · wav · 짧게)<input type="file" accept="audio/*" hidden data-xup="sndUrl"></label> ' + (L.sndUrl ? '<span class="dc-tip">✓ 올라가 있어요</span> ' : '') : '') +
+      '<button type="button" class="own-btn" data-xact="sndtest">들어보기</button>' +
+      '<div class="dx-sec">위젯 제목</div><div class="dx-row">' + txt('look.wtSym', L.wtSym, '기호 (예: ◈ · 비우면 없음)') + sel('look.wtStyle', L.wtStyle || '', '모양', [['', '기본 (기호 + 글자)'], ['underline', '밑줄 — 포인트색 짧은 선'], ['pill', '알약 — 포인트색 채움 칩'], ['sides', '기호 양쪽 — 가운데 정렬'], ['vertical', '세로 글자 — 카드 왼쪽에 세로로']]) + '</div>' +
+      '<div class="dx-sec">버튼</div>' + sel('look.toTop', L.toTop || '', '맨 위로 버튼', [['', '끔'], ['circle', '원 · 화살표'], ['text', '글자 (↑ TOP)'], ['ring', '진행률 링'], ['vertical', '세로 글자'], ['retro', '레트로 버튼']]) +
+      '<div class="dx-sec">마우스 커서</div><div class="dx-fav">' + (L.curImg ? '<img src="' + esc(L.curImg) + '" alt="">' : '') + '<label class="own-btn">기본 커서 올리기<input type="file" accept="image/png,image/gif,.cur" hidden data-xup="curImg"></label>' + (L.curImg ? '<button type="button" class="own-btn" data-xclear="look.curImg">기본 커서로</button>' : '') + '</div>' + tip('투명 배경 PNG · 32~64px 권장') +
+      '<div class="dx-sec">클릭 이펙트</div>' + txt('look.clickFx', L.clickFx, '화면을 누르면 퐁', '예: ♥ ✨ 🫧 — 여러 개면 랜덤, 비우면 꺼져요') +
+      '<div class="dx-sec">그 밖</div>' + chk('look.dots', L.dots, '배경 도트') + chk('look.protect', L.protect !== false, '이미지 저장 방지 (사진 길게 누르기 · 오른쪽 클릭 막기)');
+  }
+  if (tab === 'reset'){
+    return '<p class="dc-tip">글 · 갤러리는 그대로, 꾸민 설정만 처음 상태로 돌아가요. [저장]을 눌러야 실제로 바뀌어요.</p>' +
+      sel('_reset', X._reset || 'theme', '초기화', [['theme', '테마 · 색만'], ['tcolor', '직접 정한 글자색만 (제목 색 · 헤더 글씨색 · 카드 색 · 위젯 글자색)'], ['widgets', '위젯 구성만'], ['stk', '스티커만'], ['photo', '사진만 (헤더 · 대문 · 배경)'], ['all', '꾸미기 전체']]) +
+      '<button type="button" class="own-btn" data-xact="reset" style="border-color:#c33;color:#f66">RESET</button>';
+  }
+  if (tab === 'name'){
+    const H = X.head;
+    return '<p class="dc-tip">헤더에 뜨는 글자예요.</p>' + txt('name', X.name, '홈 이름 (탭 제목 · 헤더 큰 글씨)') +
+      '<label class="ll-f">부제 (엔터로 줄을 나눌 수 있어요)<textarea data-x="head.sub" style="min-height:70px;font:15px/1.6 \'Pretendard Variable\',sans-serif">' + esc(H.sub || '') + '</textarea></label>' +
+      '<div class="ll-f" style="margin-bottom:6px">헤더 위 라벨 — 이름 위 작은 줄</div><div class="dx-row"><label class="ll-f" style="flex:0 0 90px">도형<input data-x="head.overShape" value="' + esc(H.overShape ?? '◈') + '" maxlength="4"></label>' +
+      '<label class="ll-f">라벨<input data-x="head.over" value="' + esc(H.over || '') + '" placeholder="비우면 @핸들"></label></div>' +
+      txt('head.name', H.name, '이 테마에서만 다른 헤더 이름 (선택 · 비우면 홈 이름)');
+  }
+  if (tab === 'icon'){
+    return '<p class="dc-tip">탭 · 폰 홈 화면에 뜨는 아이콘이에요.</p><div class="dx-sec">파비콘</div><div class="dx-fav">' + (X.fav ? '<img src="' + esc(X.fav) + '" alt="">' : '') +
+      '<label class="own-btn">파비콘 올리기<input type="file" accept="image/*" hidden data-xup="fav"></label>' + (X.fav ? '<button type="button" class="own-btn" data-xclear="fav">제거</button>' : '') + '</div>' +
+      '<p class="dc-tip">브라우저 탭에 뜨는 작은 아이콘 — 정사각형 PNG 권장 (투명 배경 유지) · 탭 제목은 홈 이름으로 자동</p>' +
+      '<div class="dx-sec">앱 아이콘</div>' + seg('appIcon', X.appIcon || '', [['', '대문·헤더 사진'], ['img', '직접 올린 사진'], ['logo', '기본 로고']]) +
+      (X.appIcon === 'img' ? '<div class="dx-fav">' + (X.appIconImg ? '<img src="' + esc(X.appIconImg) + '" alt="">' : '') + '<label class="own-btn">사진 올리기<input type="file" accept="image/*" hidden data-xup="appIconImg"></label></div>' : '') +
+      '<p class="dc-tip">폰 「홈 화면에 추가」 때 붙는 아이콘 · 정사각으로 잘립니다</p>';
+  }
+  if (tab === 'lock'){
+    return '<p class="dc-tip">누가 볼 수 있는지 정해요.</p><div class="dx-sec">홈 비공개</div>' + chk('private', X.private, '나만 보기') +
+      '<p class="dc-tip">켜면 다른 사람에겐 「없는 홈」으로 보여요. 데이터 자체를 서버가 막아서 개발자도구(F12)로도 못 봐요.</p>';
+  }
   if (tab === 'head'){
-    return '<p class="dc-tip">홈 맨 위의 큰 사진 칸이에요. 사진을 여러 장 넣으면 차례로 바뀌어요.</p>' +
+    return '<p class="dc-tip">여러 장이면 자동 슬라이드 · 사진마다 보일 부분을 맞출 수 있어요.</p>' +
       '<div class="dx-sec">보이기</div>' + seg('head.mode', H.mode === 'none' ? 'none' : 'photo', [['none', '헤더 없음'], ['photo', '사진 헤더']]) +
       (H.mode === 'none' ? '' :
         '<div class="dx-sec">사진</div><div class="dx-imgs">' + (H.imgs || []).map((x, i) =>
@@ -488,39 +653,30 @@ export function section(tab, X){
           '<button type="button" class="dx-del" data-hdel aria-label="사진 빼기">✕</button></div>').join('') + '</div>' +
         '<label class="own-btn">＋ 헤더 사진 올리기<input type="file" accept="image/*" multiple hidden data-xup="head"></label>' +
         '<div class="dx-row" style="margin-top:14px">' + num('head.h', H.h || 380, '높이 (px)', 140, 900, 10) + num('head.sec', H.sec || 5, '바뀌는 간격 (초)', 2, 20) + '</div>' +
-        '<div class="dx-sec">사진 맞춤</div>' + seg('head.fit', H.fit || 'cover', [['cover', '꽉 채우기'], ['contain', '잘리지 않게']]) +
-        chk('head.full', H.full, '화면 양끝까지 넓게') + chk('head.round', H.round, '모서리 둥글게') + chk('head.shade', H.shade !== false, '사진 위 그라데이션 (글씨 잘 보이게)') +
-        '<div class="dx-sec">헤더 글씨</div>' + chk('head.hideText', H.hideText, '글씨 숨기기 (사진만)') +
-        txt('head.over', H.over, '윗줄 작은 글씨', '예: CARNET DE VOYAGE') + txt('head.name', H.name, '큰 제목', X.name) + txt('head.sub', H.sub, '아랫줄 글씨') +
+        '<div class="dx-sec">높이 · 맞춤</div>' + seg('head.fit', H.fit || 'cover', [['ratio', '사진 비율에 맞추기 (여백 없음)'], ['cover', '꽉 채우기 (잘릴 수 있음)'], ['contain', '전체 보이기 (여백 생김)']]) +
+        '<p class="dc-tip" style="margin-top:-4px">세로로 긴 사진이면 〈사진 비율에 맞추기〉 — 높이가 사진에 맞춰져 여백도 잘림도 없습니다</p>' +
+        '<div class="dx-sec">그라데이션</div>' + seg('head.grad', H.grad || (H.shade === false ? 'none' : 'dark'), [['dark', '어둡게 (기본)'], ['light', '밝게 (흰색)'], ['none', '없음']]) +
+        '<div class="dx-sec">표시</div>' + chk('head.hideText', !H.hideText, '헤더에 글씨 표시') + chk('head.noBg', H.noBg, '헤더 배경 없애기 — 투명 PNG 헤더가 배경 위에 그대로 얹힙니다') +
+        chk('head.full', H.full, '화면 양끝까지 넓게') + chk('head.round', H.round, '모서리 둥글게') +
+        '<div class="dx-sec">헤더 글씨</div><p class="dc-tip" style="margin:0 0 8px">이름 · 부제 · 라벨 글자는 「이름 · 라벨」에서 고쳐요.</p>' +
         '<div class="ll-f" style="margin-bottom:6px">글씨 자리</div>' + seg('head.pos', H.pos || 'lb', [['lt', '왼쪽 위'], ['ct', '가운데 위'], ['cc', '한가운데'], ['lb', '왼쪽 아래'], ['cb', '가운데 아래'], ['rb', '오른쪽 아래']]) +
         '<div class="dx-row">' + num('head.fs', H.fs || 28, '제목 크기 (px)', 14, 96) + col('head.tc', H.tc, '글씨 색') + '</div>');
   }
   if (tab === 'gate'){
     const G = X.gate;
-    return '<p class="dc-tip">홈에 처음 들어올 때 나오는 대문이에요. 버튼을 누르면 홈이 열리고 음악이 시작돼요.</p>' +
-      chk('gate.off', !G.off, '입장 화면 쓰기') +
+    const fsel = '<label class="ll-f">대문 글꼴<select data-x="gate.font">' + FONTS.map(([n, css]) => '<option value="' + esc(css) + '"' + ((G.font || '') === css ? ' selected' : '') + '>' + esc(css ? n : '대문 글꼴 — 기본') + '</option>').join('') + '</select></label>';
+    return '<p class="dc-tip">대문 사진 · 문구 · 버튼</p>' +
+      '<div class="dx-sec">한 줄 문구</div><input class="dx-in" data-x="enterText" value="' + esc(X.enterText) + '" placeholder="대문에 뜰 한 줄 (예: 오늘도 천천히)">' +
       '<div class="dx-sec">사진</div>' + (X.enterImg ? '<div class="dx-imgs"><div class="dx-img"><div class="pv" style="background-image:url(&quot;' + esc(X.enterImg) + '&quot;)"></div><button type="button" class="dx-del" data-xclear="enterImg" aria-label="사진 빼기">✕</button></div></div>' : '') +
-      '<label class="own-btn">＋ 입장 사진 올리기<input type="file" accept="image/*" hidden data-xup="enterImg"></label>' +
-      '<div class="dx-sec">글씨</div>' + txt('gateTag', X.gateTag, '윗줄 작은 글씨', '비우면 @주소') + txt('enterText', X.enterText, '가운데 큰 글씨 (지금 테마만)', '예: Jusqu\'au dernier tour.') + txt('gateBtn', X.gateBtn, '버튼 글씨', 'ENTER') +
-      '<div class="dx-row">' + col('gate.color', G.color, '글씨 색') + col('gate.btnC', G.btnC, '버튼 색') + '</div>' +
-      chk('gate.grad', G.grad !== false, '사진 없을 때 테마색 그라데이션') + chk('gate.skipPost', G.skipPost, '글 주소로 바로 들어오면 대문 건너뛰기') +
-      '<div class="dx-sec">파비콘 (브라우저 탭 아이콘)</div><div class="dx-fav">' + (X.fav ? '<img src="' + esc(X.fav) + '" alt="">' : '') +
-      '<label class="own-btn">＋ 파비콘 올리기<input type="file" accept="image/*" hidden data-xup="fav"></label>' + (X.fav ? '<button type="button" class="own-btn" data-xclear="fav">빼기</button>' : '') + '</div>';
-  }
-  if (tab === 'stk'){
-    return '<p class="dc-tip">스티커는 홈 위 아무 데나 붙이는 그림이에요 (투명 PNG · 움짤 GIF 가능). 픽셀펫은 화면 아래를 걸어 다니고, 누르면 폴짝 뛰어요.</p>' +
-      '<div class="dx-sec">스티커 <span style="font-weight:500;color:#999">' + X.stickers.length + '개</span></div>' +
-      '<div class="dx-adds" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><label class="own-btn">＋ 스티커 추가<input type="file" accept="image/*" multiple hidden data-xup="stk"></label>' +
-      '<button type="button" class="own-btn" data-xact="stkplace">✥ 화면에서 위치 잡기</button>' + (X.stickers.length ? '<button type="button" class="own-btn" data-xact="stkclear">전부 지우기</button>' : '') + '</div>' +
-      chk('stkOff', !X.stkOff, '스티커 보이기') + chk('stkHideM', X.stkHideM, '휴대폰에서는 스티커 숨기기') + chk('stkHome', X.stkHome, '홈 화면에서만 보이기 (글 화면에선 숨김)') +
-      '<div class="dx-sec">픽셀펫 <span style="font-weight:500;color:#999">최대 6마리</span></div>' +
-      '<div class="dx-pets">' + X.pets.map((p, i) => '<div class="dx-pet" data-pi="' + i + '">' + (p.img ? '<img src="' + esc(p.img) + '" alt="">' : esc(p.emo)) + '<button type="button" data-pdel aria-label="빼기">✕</button></div>').join('') + '</div>' +
-      (X.pets.length < 6 ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><label class="own-btn">＋ 펫 그림 올리기<input type="file" accept="image/*" multiple hidden data-xup="pet"></label>' +
-        '<input data-xemo placeholder="또는 이모지 🐈" style="width:130px;font:16px sans-serif;padding:8px 10px;border:1px solid #d8d4cf;border-radius:8px"><button type="button" class="own-btn" data-xact="petemo">이모지 넣기</button></div>' : '') +
-      chk('petOff', !X.petOff, '펫 산책 시키기') +
-      '<div class="dx-row">' + num('petSz', X.petSz, '크기', .5, 2.5, .1) + num('petSpd', X.petSpd, '걷는 속도', .3, 3, .1) + '</div>' +
-      txt('petSay', X.petSay, '눌렀을 때 하는 말 (쉼표로 여러 개)', '예: 야옹, ♡, 배고파') +
-      '<p class="dc-tip" style="margin-top:4px">작은 픽셀 그림(PNG·GIF)은 깨지지 않게 원본 그대로 올라가요. 그림이 왼쪽을 보고 있으면 걸을 때 방향이 반대로 보일 수 있어요 — 그림을 한 번 누르면 뒤집어요.</p>';
+      '<label class="own-btn">입장 화면 사진<input type="file" accept="image/*" hidden data-xup="enterImg"></label>' + (X.enterImg ? ' <button type="button" class="own-btn" data-xclear="enterImg">제거</button>' : '') +
+      '<div class="dx-sec">모양 · 배치</div>' + '<label class="ll-f">대문 모양<select data-x="gate.shape">' + [['', '기본 (알약 버튼)'], ['keyhole', '열쇠 구멍 (밑줄 칸 · →)'], ['card', '카드 (반투명 상자)'], ['term', '터미널 (검은 창)'], ['termbare', '터미널 (창 없이 사진 위에 바로)'], ['ticket', '티켓 (입장권)']].map(([v, n]) => '<option value="' + v + '"' + ((G.shape || '') === v ? ' selected' : '') + '>대문 모양 — ' + n + '</option>').join('') + '</select></label>' +
+      '<label class="ll-f">배치<select data-x="gate.pos">' + [['', '아래 가운데 (기본)'], ['cc', '정중앙'], ['tc', '위 가운데'], ['lt', '왼쪽 위'], ['rt', '오른쪽 위'], ['lb', '왼쪽 아래'], ['rb', '오른쪽 아래']].map(([v, n]) => '<option value="' + v + '"' + ((G.pos || '') === v ? ' selected' : '') + '>배치 — ' + n + '</option>').join('') + '</select></label>' +
+      '<div class="dx-sec">입장 버튼</div><input class="dx-in" data-x="gateBtn" value="' + esc(X.gateBtn) + '" placeholder="입장 버튼 문구 (기본: ENTER)">' +
+      txt('gateTag', X.gateTag, '버튼 위 작은 줄', '비우면 @주소') +
+      '<div class="dx-row">' + col('gate.color', G.color, '글씨') + col('gate.btnC', G.btnC, '버튼') + '</div>' + fsel +
+      '<div class="dx-sec">옵션</div>' + chk('gate.grad', G.grad !== false, '사진 위 그라데이션') + chk('gate.skipPost', G.skipPost, '글 링크로 오면 대문 건너뛰기') + chk('gate.off2', G.off, '대문 끄기') +
+      '<p class="dc-tip">대문 끄기 — 입장 화면 없이 바로 홈으로</p>' +
+      '<div class="dx-sec">미리보기</div><button type="button" class="own-btn" data-xact="gateprev">대문 미리보기</button>';
   }
   if (tab === 'look'){
     const L = X.look, C = L.c || {};
@@ -574,7 +730,7 @@ export function section(tab, X){
 // 입력값을 초안에 담아요
 const setPath = (o, path, v) => { const ks = path.split('.'); let t = o; ks.slice(0, -1).forEach(k => { t = t[k] = t[k] || {}; }); t[ks.at(-1)] = v; };
 const getPath = (o, path) => path.split('.').reduce((t, k) => t?.[k], o);
-const INVERT = new Set(['gate.off', 'stkOff', 'petOff']);   // 화면에는 '쓰기'로 보여 주지만 저장은 '끄기'
+const INVERT = new Set(['gate.off', 'stkOff', 'petOff', 'head.hideText']);   // 화면에는 '쓰기'로 보여 주지만 저장은 '끄기'
 export function sync(body, X){
   body.querySelectorAll('[data-x]').forEach(i => {
     const k = i.dataset.x;
@@ -601,10 +757,14 @@ export function bind(body, X, redraw, deps){
       pv.style.backgroundPosition = $('[data-hx]', r).value + '% ' + $('[data-hy]', r).value + '%';
     }
   });
-  body.addEventListener('click', e => {
+  body.addEventListener('click', async e => {
     const t = e.target;
     const sb = t.closest('[data-xs] button');
-    if (sb){ sync(body, X); setPath(X, sb.parentElement.dataset.xs, sb.dataset.v); redraw(); return; }
+    if (sb){
+      sync(body, X); setPath(X, sb.parentElement.dataset.xs, sb.dataset.v);
+      if (sb.parentElement.dataset.xs === 'look.tone' && !(X.look.c && X.look.c.bg)) X.look.c = { ...PALETTES.find(p => p[0] === (sb.dataset.v === 'light' ? 'mono' : 'dark'))[2] };
+      redraw(); return;
+    }
     if (t.closest('[data-hdel]')){ sync(body, X); X.head.imgs.splice(+t.closest('[data-hi]').dataset.hi, 1); redraw(); return; }
     const cl = t.closest('[data-xclear]');
     if (cl){ sync(body, X); setPath(X, cl.dataset.xclear, ''); redraw(); return; }
@@ -617,12 +777,28 @@ export function bind(body, X, redraw, deps){
     sync(body, X);
     if (a.dataset.xact === 'petemo'){ const v = $('[data-xemo]', body).value.trim(); if (!v) return deps.toast('이모지를 적어 주세요'); X.pets.push({ emo: [...v].slice(0, 2).join('') }); redraw(); }
     if (a.dataset.xact === 'stkclear'){ X.stickers = []; redraw(); }
-    if (a.dataset.xact === 'colreset'){ X.look.c = {}; redraw(); }
+    if (a.dataset.xact === 'colreset'){ X.look.c = {}; X.look.tc = {}; redraw(); }
+    const [act, arg] = a.dataset.xact.split(':');
+    if (act === 'fpack'){ const P2 = [["'Noto Serif KR',serif", "'Pretendard Variable',Pretendard,sans-serif"], ["'Nanum Myeongjo',serif", "'Nanum Myeongjo',serif"], ["'Black Han Sans',sans-serif", "'Pretendard Variable',Pretendard,sans-serif"], ["'IBM Plex Mono',monospace", "'Noto Serif KR',serif"]][+arg]; X.look.tfont = P2[0]; X.look.font = P2[1]; redraw(); deps.toast('글꼴 묶음을 골랐어요'); }
+    if (act === 'shape'){ const S = { round: { corner: 'round', btn: 'pill', pageSt: 'pill', scroll: '' }, square: { corner: 'sharp', btn: 'square', pageSt: 'square', scroll: '' }, under: { btn: 'text', pageSt: 'num', scroll: 'line' }, term: { corner: 'sharp', catShape2: 'bracket', btn: 'square', scroll: 'line', pageSt: 'square' } }[arg]; Object.assign(X.look, S); redraw(); deps.toast('모양 세트를 골랐어요'); }
+    if (act === 'sndtest') deps.sound && deps.sound(X.look.snd || 'tap', X.look.sndV ?? 40, X.look.sndUrl);
+    if (act === 'reset'){
+      const sc = X._reset || 'theme';
+      if (!(await deps.confirm('「' + ({ theme: '테마 · 색', tcolor: '직접 정한 글자색', widgets: '위젯 구성', stk: '스티커', photo: '사진', all: '꾸미기 전체' })[sc] + '」을 처음 상태로 돌릴까요? (저장을 눌러야 실제로 바뀌어요)'))) return;
+      if (sc === 'theme' || sc === 'all'){ const mf = X.look.myFont; X.look = mf ? { myFont: mf } : {}; X.catShape = ''; X.bgPat = ''; X.dimC = ''; }
+      if (sc === 'tcolor'){ X.look.tc = {}; if (X.look.c) delete X.look.c.card; X.head.tc = ''; ['hdCOver', 'hdCSub', 'hdCDday', 'cDate', 'cCat'].forEach(k => delete X.look[k]); }
+      if (sc === 'widgets' || sc === 'all') deps.resetWidgets && deps.resetWidgets();
+      if (sc === 'stk' || sc === 'all'){ X.stickers = []; X.pets = []; }
+      if (sc === 'photo' || sc === 'all'){ X.head.imgs = []; X.enterImg = ''; X.bgImg = ''; }
+      if (sc === 'all') deps.resetCss && deps.resetCss();
+      redraw(); deps.toast('초기화했어요 — [저장]을 눌러야 홈에 반영돼요');
+    }
     if (a.dataset.xact === 'stkplace') deps.placeStickers();
+    if (a.dataset.xact === 'gateprev') deps.previewGate && deps.previewGate();
   });
   body.addEventListener('change', async e => {
     const t = e.target;
-    if (t.dataset.x === 'dual.on'){ sync(body, X); redraw(); return; }
+    if (t.dataset.x === 'dual.on' || ['look.struct', 'look.preset', 'look.homeSrc', 'look.snd', 'look.hdDeco'].includes(t.dataset.x)){ sync(body, X); redraw(); return; }
     const kind = t.dataset.xup; if (!kind) return;
     const files = [...t.files]; if (!files.length) return;
     sync(body, X); deps.toast('올리는 중… (' + files.length + ')');
@@ -631,7 +807,11 @@ export function bind(body, X, redraw, deps){
         if (kind === 'head'){ (X.head.imgs = X.head.imgs || []).push({ img: await deps.upload(f, 'photo'), x: 50, y: 50 }); if (X.head.mode === 'none') X.head.mode = 'photo'; }
         if (kind === 'enterImg') X.enterImg = await deps.upload(f, 'photo');
         if (kind === 'bgImg') X.bgImg = await deps.upload(f, 'photo');
+        if (kind === 'myFont'){ X.look.myFont = { name: (X.look.myFont || {}).name || f.name.replace(/\.\w+$/, ''), url: await deps.uploadRaw(f) }; }
+        if (kind === 'sndUrl') X.look.sndUrl = await deps.uploadRaw(f);
+        if (kind === 'curImg') X.look.curImg = await deps.upload(f, 'small');
         if (kind === 'fav') X.fav = await deps.upload(f, 'small');
+        if (kind === 'appIconImg') X.appIconImg = await deps.upload(f, 'small');
         if (kind === 'stk') X.stickers.push({ img: await deps.upload(f, 'small'), x: 40 + Math.random() * 20, y: Math.round(scrollY + innerHeight * (.3 + Math.random() * .3)), w: 140, r: 0 });
         if (kind === 'pet' && X.pets.length < 6) X.pets.push({ img: await deps.upload(f, 'small') });
       }
@@ -646,6 +826,10 @@ export function commit(X, D, M){
   M.head = X.head; M.enterImg = X.enterImg; M.enterText = X.enterText;
   M.stickers = X.stickers; M.stkOff = X.stkOff; M.stkHideM = X.stkHideM; M.stkHome = X.stkHome;
   X.look.c = Object.fromEntries(Object.entries(X.look.c || {}).filter(([, v]) => v));
+  if (X.look.tc) X.look.tc = Object.fromEntries(Object.entries(X.look.tc).filter(([, v]) => v));
+  if (X.look.postBorder === 'no') X.look.postBorder = false; else if (X.look.postBorder === '') delete X.look.postBorder;
+  if (X.look.hdSec) X.head.sec = +X.look.hdSec;
+  delete X._reset;
   M.look = X.look; M.bgImg = X.bgImg; M.bgDim = X.bgDim; M.bgHtml = X.bgHtml; M.bgPat = X.bgPat; M.bgPatOp = X.bgPatOp;
   M.dimC = X.dimC; M.bgFit = X.bgFit; M.bgPos = X.bgPos; M.bgScroll = X.bgScroll;
   if (X.catShape){ M.catShape = X.catShape; if (!M.theme) M.theme = 'plain'; } else if (M.theme === 'plain'){ delete M.theme; }
@@ -659,8 +843,11 @@ export function commit(X, D, M){
   if (/^[ab]$/.test(Q.def)) D.def = Q.def;
   D.swPos = Q.swPos; D.swY = Q.swY;
   if (X.name) D.name = X.name;
+  if ('off2' in X.gate){ X.gate.off = !!X.gate.off2; delete X.gate.off2; }
+  if (X.head && !('overShape' in X.head) && (X._touchedName)) X.head.overShape = '◈';
+  D.appIcon = X.appIcon || ''; D.appIconImg = X.appIconImg || ''; D.private = !!X.private;
   D.gate = X.gate; D.gateBtn = X.gateBtn || 'ENTER'; D.gateTag = X.gateTag ? X.gateTag : null; D.fav = X.fav || '';
-  return { name: D.name, gate: D.gate, gateBtn: D.gateBtn, gateTag: D.gateTag, fav: D.fav, modes: D.modes, dualOff: D.dualOff, rndMode: D.rndMode, timeMode: D.timeMode, def: D.def || 'a', swPos: D.swPos, swY: D.swY };
+  return { name: D.name, appIcon: D.appIcon, appIconImg: D.appIconImg, private: D.private, gate: D.gate, gateBtn: D.gateBtn, gateTag: D.gateTag, fav: D.fav, modes: D.modes, dualOff: D.dualOff, rndMode: D.rndMode, timeMode: D.timeMode, def: D.def || 'a', swPos: D.swPos, swY: D.swY };
 }
 
 
