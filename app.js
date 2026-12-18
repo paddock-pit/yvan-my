@@ -19,7 +19,10 @@ const dec = s => { const t = document.createElement('textarea'); t.innerHTML = S
 const store = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} } };
 const params = new URLSearchParams(location.search);
 const HOST_HOME = C.homes[location.hostname];
-const HANDLE = params.get('h') || HOST_HOME || C.defaultHandle;
+// my.luvlap.me/홈이름 처럼 주소 뒤에 홈 이름을 붙여 여는 곳
+const PATH_HOST = (C.pathHosts || []).includes(location.hostname);
+const PATH_H = PATH_HOST ? decodeURIComponent(location.pathname.split('/')[1] || '').toLowerCase() : '';
+const HANDLE = params.get('h') || HOST_HOME || PATH_H || C.defaultHandle;
 // 도메인이 정해진 홈(예: yvan.love)에서는 다른 홈을 ?h= 로 못 보게 해요 (로그인한 주인만 예외)
 const FOREIGN = !!(HOST_HOME && params.get('h') && params.get('h') !== HOST_HOME);
 const today = () => { const d = new Date(); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); };
@@ -521,7 +524,7 @@ function newHome(){
     if (!/^[a-z0-9][a-z0-9-]{1,30}$/.test(h)){ toast('영어 소문자, 숫자, - 로 2글자 이상 적어 주세요'); return; }
     const ex = await getDoc(doc(db, 'homes', h));
     if (ex.exists()){ toast('이미 있는 홈 이름이에요'); return; }
-    location.href = location.pathname + '?h=' + encodeURIComponent(h);
+    location.href = PATH_HOST ? '/' + encodeURIComponent(h) : location.pathname + '?h=' + encodeURIComponent(h);
   };
 }
 function toast(msg){
@@ -891,7 +894,7 @@ function openDeco(startTab){
   const m = modal('<div class="ld"><aside class="ld-nav"><div class="ld-logo"><b>Love Lap</b><span>꾸미기</span></div>' +
     '<label class="ld-modew">편집할 모드<select id="ld-mode">' + Object.keys(D.modes).sort().map(k => '<option value="' + k + '"' + (k === mode ? ' selected' : '') + '>● ' + esc(D.modes[k].name || k.toUpperCase()) + ' · ' + k.toUpperCase() + '</option>').join('') + '</select></label>' +
     NAV.map(([g, items]) => '<p class="ld-g">' + g + '</p>' + items.map(([k, n]) => '<button type="button" data-page="' + k + '">' + n + '</button>').join('')).join('') +
-    '<p class="ld-url">' + esc(location.host + (HOST_HOME ? '' : '/?h=' + HANDLE)) + '</p></aside>' +
+    '<p class="ld-url">' + esc(location.host + (HOST_HOME ? '' : PATH_HOST ? '/' + HANDLE : '/?h=' + HANDLE)) + '</p></aside>' +
     '<section class="ld-main"><div class="ld-top"><input id="ld-find" placeholder="⌕ 설정 찾기 — 예: 커서, 헤더, 글자색" autocomplete="off"><button type="button" class="ld-onhome" id="ld-onhome">홈 위에서 꾸미기</button><button type="button" class="ld-x ll-cancel" aria-label="닫기">✕</button></div>' +
     '<div class="ld-scroll"><h1 class="ld-h" id="ld-h"></h1><nav class="ld-sub" id="ld-sub"></nav><div id="dc-body"></div></div>' +
     '<footer class="ld-foot"><span class="ld-dirty" id="ld-dirty"></span><button type="button" class="ll-save ld-save">● 저장</button></footer></section></div>');
