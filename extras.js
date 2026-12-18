@@ -84,7 +84,7 @@ body.ll-free.ll-editing .ed-w.fx-moving{opacity:.85;z-index:50;box-shadow:0 12px
 /* ── 꾸미기 창 (러브로그와 같은 짜임) ── */
 .ll-modal.ld-wrap{padding:3vh 3vw;align-items:center;justify-content:center;background:rgba(10,10,12,.55);backdrop-filter:blur(3px)}
 .ld-wrap>.ll-sheet{width:min(1080px,100%);height:min(860px,94vh);max-height:none;padding:0;border-radius:18px;overflow:hidden;background:#1b1b1e;color:#e9e7e3;box-shadow:0 30px 80px rgba(0,0,0,.55)}
-.ld{display:grid;grid-template-columns:200px 1fr;height:100%;font-family:'Pretendard Variable',sans-serif}
+.ld-wrap .ld{display:grid;grid-template-columns:200px 1fr;height:100%;font-family:'Pretendard Variable',sans-serif}
 .ld-nav{display:flex;flex-direction:column;gap:2px;padding:26px 18px;border-right:1px solid #2c2c31;background:#18181b;overflow-y:auto}
 .ld-logo{display:flex;align-items:baseline;gap:8px;margin:0 0 22px}.ld-logo b{font-size:17px;letter-spacing:-.01em}.ld-logo span{font-size:12px;color:#8d8a85}
 .ld-modew{display:flex;flex-direction:column;gap:6px;margin:0 0 18px;font-size:11px;color:#8d8a85}
@@ -154,7 +154,7 @@ body.ll-free.ll-editing .ed-w.fx-moving{opacity:.85;z-index:50;box-shadow:0 12px
 @media(max-width:760px){
   .ll-modal.ld-wrap{padding:0}
   .ld-wrap>.ll-sheet{height:100%;border-radius:0}
-  .ld{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .ld-wrap .ld{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   .ld-nav{flex-direction:row;align-items:center;gap:4px;padding:10px 12px;overflow-x:auto;border-right:0;border-bottom:1px solid #2c2c31}
   .ld-logo,.ld-g,.ld-url{display:none}
   .ld-modew{margin:0;flex:none}.ld-modew select{padding:7px 8px}
