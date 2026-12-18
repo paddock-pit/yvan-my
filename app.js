@@ -1,14 +1,15 @@
 // Love Lap — 홈 화면, 주인 편집, 파이어베이스 저장
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, addDoc, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, addDoc, serverTimestamp, writeBatch, limit } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
-import * as X from './extras.js?v=1218i';
-import * as TH from './theme.js?v=1218i';
-import * as W from './widgets.js?v=1218i';
-import * as K from './cats.js?v=1218i';
-import * as T from './tpl.js?v=1218i';
-import * as S from './series.js?v=1218i';
+import * as X from './extras.js?v=1218j';
+import * as TH from './theme.js?v=1218j';
+import * as W from './widgets.js?v=1218j';
+import * as K from './cats.js?v=1218j';
+import * as T from './tpl.js?v=1218j';
+import * as S from './series.js?v=1218j';
+import * as LD from './landing.js?v=1218j';
 
 const C = window.LL_CONFIG;
 const app = initializeApp(C.firebase);
@@ -24,6 +25,8 @@ const HOST_HOME = C.homes[location.hostname];
 const PATH_HOST = (C.pathHosts || []).includes(location.hostname);
 const PATH_H = PATH_HOST ? decodeURIComponent(location.pathname.split('/')[1] || '').toLowerCase() : '';
 const HANDLE = params.get('h') || HOST_HOME || PATH_H || C.defaultHandle;
+// blog.luvlap.me 첫 화면 (주소 뒤에 홈 이름이 없을 때)
+const LANDING = PATH_HOST && !PATH_H && !params.get('h');
 // 도메인이 정해진 홈(예: yvan.love)에서는 다른 홈을 ?h= 로 못 보게 해요 (로그인한 주인만 예외)
 const FOREIGN = !!(HOST_HOME && params.get('h') && params.get('h') !== HOST_HOME);
 const today = () => { const d = new Date(); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); };
@@ -928,6 +931,10 @@ function openDeco(startTab){
   };
   m.addEventListener('input', () => { dirty = true; $('#ld-dirty', m).textContent = '● 저장 안 한 내용이 있어요'; });
   m.addEventListener('change', () => { dirty = true; $('#ld-dirty', m).textContent = '● 저장 안 한 내용이 있어요'; });
+  // 테마 · 레이아웃 칸을 바꾸면 홈에 바로 미리 보여요
+  let pvT = 0;
+  const pvSoon = () => { if (!['struct', 'font', 'color', 'list', 'shape', 'fx'].includes(tab)) return; clearTimeout(pvT); pvT = setTimeout(() => { try{ X.sync(body, xd); livePrev(); }catch(e){} }, 120); };
+  m.addEventListener('change', pvSoon); m.addEventListener('input', pvSoon);
   const body = $('#dc-body', m);
   const bannerBox = (w, i) => '<div class="dc-banner" data-bi="' + i + '"><div class="dc-bhead"><label class="ll-f">배너 위젯 이름<input data-blabel value="' + esc(w.label || '') + '"></label>' +
     '<label class="ll-f">위치<select data-bcol><option value="l"' + (w.col === 'l' ? ' selected' : '') + '>왼쪽</option><option value="c"' + (w.col === 'c' ? ' selected' : '') + '>가운데</option><option value="r"' + (w.col !== 'l' && w.col !== 'c' ? ' selected' : '') + '>오른쪽</option></select></label>' +
@@ -993,8 +1000,18 @@ function openDeco(startTab){
     body.innerHTML = (['banner', 'bgm', 'widget'].includes(tab) ? '<button type="button" class="ld-back" data-back>‹ 위젯 구성</button>' : '') + sec[tab];
   };
   let cssDraft = M.css || '', catsDraft = D.cats.join(', ');
+  // 테마 · 레이아웃은 저장 전에도 홈에 바로 보여요 (닫으면 원래대로)
+  let previewed = false;
+  const livePrev = () => {
+    try{
+      const pv = { ...M, look: xd.look }; previewed = true;
+      TH.apply(pv);
+      const hp = $('#ll-hp'); if (hp && (document.body.dataset.view || 'home') === 'home') hp.innerHTML = TH.homePosts(pv, D, isOwner);
+    }catch(e){ console.warn(e); }
+  };
   const sync = () => {   // 입력한 값을 복사본에 담아요
     if (X.TABS.some(t => t[0] === tab)) X.sync(body, xd);
+    if (['struct', 'font', 'color', 'list', 'shape', 'fx'].includes(tab)) livePrev();
     if (tab === 'board') K.sync(body, kd);
     body.querySelectorAll('[data-wmemo]').forEach(i => { const w = side[+i.dataset.wmemo]; if (!w) return; if (w.t === 'html' || !('label' in w)) w.note = i.value; else w.label = i.value; });
     body.querySelectorAll('[data-wvis]').forEach(s => { const w = side[+s.dataset.wvis]; if (w){ if (s.value) w.vis = s.value; else delete w.vis; } });
@@ -1103,7 +1120,7 @@ function openDeco(startTab){
     for (const f of files){ const url = await uploadImage(f); (w.items = w.items || []).push({ img: url, url: '' }); }
     draw();
   });
-  $('.ll-cancel', m).onclick = async () => { if (dirty && !(await confirmBox('저장 안 한 꾸미기가 있어요. 그냥 닫을까요?'))) return; m.remove(); };
+  $('.ll-cancel', m).onclick = async () => { if (dirty && !(await confirmBox('저장 안 한 꾸미기가 있어요. 그냥 닫을까요?'))) return; m.remove(); if (previewed){ renderMode(); route(); } };
   m.addEventListener('click', e => { if (e.target === m) e.stopImmediatePropagation(); }, true);   // 바깥을 눌러도 안 닫혀요
   $('.ll-save', m).onclick = async () => {
     if (!(await saveAll())) return;
@@ -1127,11 +1144,28 @@ async function backup(){
 
 /* 러브로그 백업 불러오기 (처음 한 번) */
 const NEIGH = { burning: ['burning', '#'], demonricci: ['demonricci', 'https://demonricci.me'], sinomiyahanya: ['SEIKA FACTORY RACING', 'https://hanya.me'], nickblackwood: ['Who is the winner?', '#'], 'shane-blackwood': ['Ethan', '#'] };
-function importScreen(){
+// 주인(관리자) 계정인지: 초대코드 목록을 볼 수 있으면 주인이에요
+let adminP = null;
+const amAdmin = () => adminP || (adminP = user ? getDocs(query(collection(db, 'invites'), limit(1))).then(() => true, () => false) : Promise.resolve(false));
+const savedInvite = () => { try{ return sessionStorage.getItem('ll-invite') || ''; }catch(e){ return ''; } };
+// 새 홈 문서 만들기 — 주인은 그냥, 다른 사람은 초대코드를 같이 「썼음」으로 바꿔요
+async function createHome(name){
+  const admin = await amAdmin();
+  const code = admin ? '' : LD.cleanCode(($('#imp-code') || {}).value || savedInvite());
+  if (!admin && !code) throw new Error('code');
+  const b = writeBatch(db);
+  b.set(doc(db, 'homes', HANDLE), { owner: user.uid, handle: HANDLE, name, createdAt: serverTimestamp(), ...(admin ? {} : { invite: code }) });
+  if (!admin) b.update(doc(db, 'invites', code), { used: true, usedBy: user.uid, usedFor: HANDLE, usedAt: serverTimestamp() });
+  await b.commit();
+  try{ sessionStorage.removeItem('ll-invite'); }catch(e){}
+}
+async function importScreen(){
   show('import');
+  const admin = user ? await amAdmin() : false;
   $('#view-import').innerHTML = '<div class="side imp"><h1>' + esc(HANDLE) + ' 홈 만들기</h1>' +
+    (user && !admin ? '<p>초대코드<br><input id="imp-code" class="ll-in" placeholder="LAP-XXXX-XXXX" maxlength="20" autocomplete="off" style="text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;font-size:15px" value="' + esc(savedInvite()) + '"></p>' : '') +
     (isOwnerCandidate() ? '<p>러브로그 백업 <b>.json</b> 파일을 골라 주세요. 러브로그에 올려둔 사진은 자동으로 이쪽 저장소로 옮겨요. (zip을 풀었다면 img 폴더 사진도 같이 골라도 돼요)</p><label class="own-btn">파일 고르기<input type="file" multiple hidden id="imp-files" accept=".json,image/*"></label><p class="imp-or">또는</p><button type="button" class="own-btn" id="imp-blank">빈 홈으로 시작하기</button><p id="imp-log" class="imp-log"></p>'
-      : user ? '<p>이 홈을 만들 수 있는 계정이 아니에요.</p>' : '<p>아직 열리지 않은 홈이에요.</p>') + '</div>';
+      : '<p>아직 열리지 않은 홈이에요.</p>') + '</div>';
   const f = $('#imp-files'); if (f) f.onchange = () => importLovelog([...f.files]);
   const bl = $('#imp-blank'); if (bl) bl.onclick = blankHome;
 }
@@ -1142,8 +1176,8 @@ async function importLovelog(files){
   const bk = JSON.parse(await jf.text());
   const imgs = Object.fromEntries(files.filter(f => f.type.startsWith('image/')).map(f => [f.name, f]));
   log('홈 만드는 중…');
-  try{ await setDoc(doc(db, 'homes', HANDLE), { owner: user.uid, handle: HANDLE, name: bk.deco?.name || HANDLE, createdAt: serverTimestamp() }, { merge: true }); }
-  catch(e){ log('이 계정으로는 홈을 만들 수 없어요.'); return; }
+  try{ await createHome(bk.deco?.name || HANDLE); }
+  catch(e){ log(e && e.message === 'code' ? '초대코드를 넣어 주세요.' : '홈을 만들 수 없어요. 초대코드가 맞는지, 이미 쓰인 코드가 아닌지 확인해 주세요.'); return; }
   if (false) await setDoc(doc(db, 'homes', HANDLE), { owner: user.uid, handle: HANDLE, name: bk.deco?.name || HANDLE, createdAt: serverTimestamp() });
   // 러브로그 서버에 있는 사진은 1/31에 지워지니까 전부 내 저장소로 옮겨요
   const map = {}, local = bk.localImages || {};
@@ -1200,7 +1234,8 @@ async function importLovelog(files){
 
 async function blankHome(){
   try{
-    await setDoc(doc(db, 'homes', HANDLE), { owner: user.uid, handle: HANDLE, name: HANDLE, createdAt: serverTimestamp() });
+    try{ await createHome(HANDLE); }
+    catch(e){ $('#imp-log').textContent = e && e.message === 'code' ? '초대코드를 넣어 주세요.' : '홈을 만들 수 없어요. 초대코드가 맞는지, 이미 쓰인 코드가 아닌지 확인해 주세요.'; return; }
     await updateDoc(doc(db, 'homes', HANDLE), { cats: ['DIARY', 'NOTE'], def: 'a', gateBtn: 'ENTER', modes: { a: {
       name: 'A', btn: '', col: '#888', homeName: 'HOME', galName: 'GALLERY', enterImg: '', enterText: '',
       css: '/* 여기에 꾸미기 CSS를 적어요 */',
@@ -1265,6 +1300,13 @@ function gate(pv){
 let first = true;
 onAuthStateChanged(auth, async u => {
   user = u;
+  if (LANDING){
+    document.body.classList.remove('loading');
+    const domains = {}; Object.entries(C.homes || {}).forEach(([d, h]) => { if (!d.startsWith('www.') && !domains[h]) domains[h] = d; });
+    LD.render({ db, user: u, toast, domains, F: { getDocs, getDoc, doc, collection, query, where, limit, setDoc, deleteDoc, serverTimestamp },
+      login: () => signInWithPopup(auth, new GoogleAuthProvider()).catch(() => toast('로그인을 못 했어요')), logout: () => signOut(auth) });
+    return;
+  }
   if (FOREIGN && !u){
     document.body.classList.remove('loading'); show('import');
     $('#view-import').innerHTML = '<div class="side imp"><h1>@' + esc(HANDLE) + '</h1><p>이 주소에서는 홈 주인만 볼 수 있어요. 오른쪽 위 <b>LOGIN</b>으로 로그인해 주세요.</p><p><a href="/">→ ' + esc(HOST_HOME) + ' 홈으로 가기</a></p></div>';
