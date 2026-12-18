@@ -17,6 +17,8 @@ window.LL_CONFIG = {
     "demonricci.me": "demon",
     "www.demonricci.me": "demon"
   },
+  // 주소 뒤에 홈 이름을 붙여 여는 곳 (예: my.luvlap.me/burning)
+  pathHosts: ["my.luvlap.me"],
   // 위에 없는 주소로 열었을 때 보여줄 홈 (주소 뒤에 ?h=홈이름 을 붙이면 그 홈이 열려요)
   defaultHandle: "yvanstadel"
 };
