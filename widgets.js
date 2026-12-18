@@ -13,10 +13,10 @@ const WD = ['일', '월', '화', '수', '목', '금', '토'];
 export const CATALOG = [
   ['기간 한정', [['letter', '편지함', '정한 날짜·시간에 열리는 편지']]],
   ['글 · 탐색', [['menu', '메뉴', '카테고리 세로 목록'], ['category', '카테고리', '카테고리와 글 수'], ['search', '검색', '글 제목·내용 찾기'],
-    ['mag', '최신글 블록', '고정글 + 최신 5개'], ['pinned', '고정글', '최신글과 따로 두는 고정 카드'], ['star', '대표글', '「대표글」을 켠 글 모음'], ['notice', '공지', '제목 + 내용 고정 카드']]],
-  ['소개 · 캐릭터', [['profile', '프로필 사진 카드', '사진 · 이름 · 소개'], ['char', '캐릭터 프로필 (1인)', '사진 · 이름 · 정보 줄'], ['pair', '페어 프로필 (2인)', '두 사람 카드'],
+    ['mag', '최신글 블록', '고정글 + 최신 5개'], ['pinned', '고정글', '최신글과 따로 두는 고정 카드'], ['star', '대표글', '「대표글」을 켠 글 모음'], ['notice', '공지', '제목 + 내용 고정 카드'], ['series', '연재 목록', '연재별 화 수 · 바로 가기']]],
+  ['소개 · 캐릭터', [['profile', '프로필 사진 카드', '사진 · 이름 · 소개'], ['char', '캐릭터 프로필 (1인)', '사진 · 이름 · 정보 줄'], ['pair', '페어 프로필 (2인)', '두 사람 카드'], ['pcard', '페어 소개 카드', '두 사람 정보 · 관계 · 함께한 날'],
     ['pairqa', '페어 인터뷰', '질문마다 두 사람 말풍선'], ['stat', '상태창', '호감도 · HP · 진행률 바'], ['chat', '채팅로그', '좌우 대사 말풍선'],
-    ['phone', '단말기', '핸드폰 알림 화면'], ['tl', '타임라인', '연표']]],
+    ['phone', '단말기', '핸드폰 알림 화면'], ['tl', '연표', '사진 · 강조 · 세로/카드/가로 모양']]],
   ['기록 · 일상', [['todo', '투두리스트', '홈에서 바로 체크'], ['cal', '달력', '날짜 마킹 · 기간 줄 · 메모 점'], ['habit', '해빗 트래커', '칸 채우기'],
     ['diary', '한 줄 일기', '하루 한 줄 · 기분 이모지'], ['prog', 'IN PROGRESS', '보는 중인 책 · 드라마 · 게임 진행도'], ['dday', '디데이', '날짜까지 D-day']]],
   ['꾸밈 · 분위기', [['clock', '시계', '숫자 · 미니멀 · 바늘 · 여러 도시 · 플립'], ['weather', '날씨', '도시 날씨 · 예보 · 기분 날씨 직접 쓰기'], ['ticker', '전광판', '한 줄 흐르는 띠'],
@@ -39,6 +39,13 @@ const DEF = {
   pairqa: { d: { label: 'INTERVIEW', a: { name: '', img: '' }, b: { name: '', img: '' }, qs: [{ q: '첫인상은?', a: '', b: '' }] },
     f: [LBL, ['a.name', '왼쪽 사람 이름', 'text'], ['a.img', '왼쪽 사람 사진', 'img'], ['b.name', '오른쪽 사람 이름', 'text'], ['b.img', '오른쪽 사람 사진', 'img'],
       ['qs', '질문', 'list', { add: '질문 추가', f: [['q', '질문', 'text'], ['a', '왼쪽 사람 대답', 'area'], ['b', '오른쪽 사람 대답', 'area']] }]] },
+  pcard: { d: { label: '', style: 'split', title: '', en: '', cover: '', rel: '', since: '', tags: '', a: { name: '', en: '', img: '', info: '', line: '' }, b: { name: '', en: '', img: '', info: '', line: '' } },
+    f: [LBL, ['style', '모양', 'sel', [['split', '나란히 (두 사람 좌우)'], ['poster', '포스터 (큰 사진 위)'], ['ticket', '티켓']]],
+      ['title', '페어 이름 (예: 한야 × 레이카)', 'text'], ['en', '영문 · 부제', 'text'], ['cover', '페어 사진 (포스터 모양에서 크게)', 'img'],
+      ['a.img', '왼쪽 사람 · 사진', 'img'], ['a.name', '왼쪽 사람 · 이름', 'text'], ['a.en', '왼쪽 사람 · 영문 · 별명', 'text'], ['a.info', '왼쪽 사람 · 정보 (줄마다 한 개, 예: 20세 / 184cm)', 'area'], ['a.line', '왼쪽 사람 · 대사 한 줄', 'text'],
+      ['b.img', '오른쪽 사람 · 사진', 'img'], ['b.name', '오른쪽 사람 · 이름', 'text'], ['b.en', '오른쪽 사람 · 영문 · 별명', 'text'], ['b.info', '오른쪽 사람 · 정보 (줄마다 한 개)', 'area'], ['b.line', '오른쪽 사람 · 대사 한 줄', 'text'],
+      ['rel', '관계 한 줄 (예: 팀메이트 → 연인)', 'text'], ['since', '함께한 날 (D+로 세요)', 'date'], ['tags', '태그 (쉼표로)', 'text']] },
+  series: { d: { label: 'SERIES', n: 6 }, f: [LBL, ['n', '보여줄 연재 수', 'num']] },
   stat: { d: { label: 'STATUS', name: '', bars: [{ n: '호감도', v: 72, max: 100, c: '' }, { n: 'HP', v: 100, max: 100, c: '' }], note: '' },
     f: [LBL, ['name', '누구의 상태창 (선택)', 'text'], ['bars', '막대', 'list', { add: '막대 추가', f: [['n', '이름', 'text'], ['v', '값', 'num'], ['max', '최대', 'num'], ['c', '색 (비우면 테마색)', 'color']] }], ['note', '아래 작은 글씨', 'text']] },
   chat: { d: { label: 'CHAT LOG', a: { name: '', img: '' }, b: { name: '', img: '' }, lines: [{ w: 'a', t: '' }, { w: 'b', t: '' }] },
@@ -47,8 +54,9 @@ const DEF = {
   phone: { d: { label: '', time: '', date: '', wall: '', notis: [{ app: 'MESSAGE', title: '', t: '' }] },
     f: [LBL, ['time', '시계 (비우면 지금 시간)', 'text'], ['date', '날짜 줄 (예: 12월 18일 금요일)', 'text'], ['wall', '배경화면', 'img'],
       ['notis', '알림', 'list', { add: '알림 추가', f: [['app', '앱 이름', 'text'], ['title', '보낸 사람 · 제목', 'text'], ['t', '내용', 'area'], ['ago', '언제 (예: 방금, 3분 전)', 'text']] }]] },
-  tl: { d: { label: 'TIMELINE', items: [{ when: '', title: '', t: '' }] },
-    f: [LBL, ['items', '일', 'list', { add: '한 줄 추가', f: [['when', '때 (예: 2024.05)', 'text'], ['title', '제목', 'text'], ['t', '설명', 'area']] }]] },
+  tl: { d: { label: 'TIMELINE', style: 'line', items: [{ when: '', title: '', t: '' }] },
+    f: [LBL, ['style', '모양', 'sel', [['line', '세로 줄'], ['card', '카드 (사진 크게)'], ['zig', '지그재그 (좌우 번갈아)'], ['h', '가로로 넘기기']]], ['rev', '최근 것이 위로', 'check'],
+      ['items', '일', 'list', { add: '한 줄 추가', f: [['when', '때 (예: 2024.05)', 'text'], ['title', '제목', 'text'], ['t', '설명', 'area'], ['img', '사진', 'img'], ['hl', '강조 (중요한 날)', 'check']] }]] },
   todo: { d: { label: 'TO DO', items: [{ t: '할 일', done: false }] },
     f: [LBL, ['items', '할 일', 'list', { add: '할 일 추가', f: [['t', '할 일', 'text'], ['done', '했어요', 'check']] }], ['hideDone', '한 일은 숨기기', 'check']] },
   cal: { d: { label: 'CALENDAR', marks: [], ranges: [], start: 0 },
@@ -89,7 +97,7 @@ const DEF = {
 };
 export const has = t => !!DEF[t];
 export const defaults = t => DEF[t] ? JSON.parse(JSON.stringify(DEF[t].d)) : null;
-const RENDERED = new Set(Object.keys(DEF).filter(t => t !== 'pair'));   // pair 는 app.js 가 그려요
+const RENDERED = new Set(Object.keys(DEF).filter(t => t !== 'pair' && t !== 'series'));   // series 도 app.js 가 그려요 (글 목록이 필요해서)   // pair 는 app.js 가 그려요
 export const renders = t => RENDERED.has(t);
 
 /* ───────── 모양 (테마색을 따라가요) ───────── */
@@ -209,6 +217,40 @@ const CSS = `
 .wf-ok:hover{background:#b9a6ff!important;color:#111!important}
 .wf-body{padding:16px 18px 22px;overflow-y:auto}
 .wf-geo{display:flex;gap:6px;margin:-6px 0 14px}.wf-geo span{font-size:12px;color:#888;align-self:center}
+/* 연표 모양 */
+.ww-tl li{display:flex;gap:10px;align-items:flex-start}.ww-tl li>div{flex:1;min-width:0}
+.ww-tl li>img{width:64px;height:64px;object-fit:cover;border-radius:6px;flex:none}
+.ww-tl li.hl::before{background:#fff;box-shadow:0 0 0 3px var(--pri),0 0 12px var(--pri)}.ww-tl li.hl b{color:var(--pri)}
+.ww-tl.tl-card{border:0;padding:0;display:grid;gap:12px}.ww-tl.tl-card li{display:block;margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--pri) 5%,transparent)}
+.ww-tl.tl-card li::before{display:none}.ww-tl.tl-card li>img{width:100%;height:auto;aspect-ratio:16/9;border-radius:0}.ww-tl.tl-card li>div{padding:10px 12px}
+.ww-tl.tl-card li.hl{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
+.ww-tl.tl-zig{border:0;padding:0;position:relative}.ww-tl.tl-zig::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:color-mix(in srgb,var(--pri) 50%,transparent)}
+.ww-tl.tl-zig li{width:calc(50% - 16px);flex-direction:column;gap:6px}.ww-tl.tl-zig li>img{width:100%;height:auto;aspect-ratio:4/3}
+.ww-tl.tl-zig li:nth-child(odd){margin-right:auto;text-align:right;align-items:flex-end}.ww-tl.tl-zig li:nth-child(even){margin-left:auto}
+.ww-tl.tl-zig li::before{left:auto;right:-21px}.ww-tl.tl-zig li:nth-child(even)::before{right:auto;left:-21px}
+.ww-tl.tl-h{display:flex;gap:12px;overflow-x:auto;border:0;padding:16px 0 6px;scroll-snap-type:x mandatory;border-top:2px solid color-mix(in srgb,var(--pri) 50%,transparent)}
+.ww-tl.tl-h li{flex:0 0 min(200px,70%);flex-direction:column;margin:0;scroll-snap-align:start}.ww-tl.tl-h li::before{left:0;top:-22px}.ww-tl.tl-h li>img{width:100%;height:auto;aspect-ratio:4/3}
+/* 페어 소개 카드 */
+.ww-pc{text-align:center}
+.ww-pc .hd{margin:0 0 14px}.ww-pc .k{font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.25em;color:var(--pri)}
+.ww-pc h3{margin:4px 0 2px;font-size:22px;color:var(--ink,var(--tx))}.ww-pc .hd em{font:italic 12px 'Noto Serif KR',serif;color:var(--muted)}
+.ww-pc .duo{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start}
+.ww-pc .pp{min-width:0}.ww-pc .ph{width:min(120px,100%);aspect-ratio:3/4;margin:0 auto 8px;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--pri) 15%,transparent);box-shadow:0 0 0 1px var(--line)}
+.ww-pc .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ww-pc .pp b{display:block;font-size:15px;color:var(--ink,var(--tx))}.ww-pc .pp em{display:block;font:11px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--muted);font-style:normal;margin-top:2px}
+.ww-pc .pp ul{list-style:none;margin:8px 0 0;padding:0;font-size:12px;color:var(--body,var(--tx))}.ww-pc .pp li{padding:2px 0}
+.ww-pc .pp q{display:block;margin-top:8px;font-size:12px;font-style:italic;color:var(--pri)}
+.ww-pc .mid{align-self:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:20px}.ww-pc .mid i{font-style:normal;color:var(--pri);font-size:20px;animation:wwBeat 1.6s ease-in-out infinite}
+.ww-pc .mid b{font:600 11px 'IBM Plex Mono',monospace;color:var(--pri);white-space:nowrap}
+@keyframes wwBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}}
+.ww-pc .rl{margin:14px 0 0;padding:10px 0 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:3px}.ww-pc .rl span{font-size:13px;font-weight:600}.ww-pc .rl small{font:500 10.5px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--muted)}
+.ww-pc .ww-tags{justify-content:center;margin:10px 0 0}
+.ww-pc .cv{margin:0 0 14px;border-radius:10px;overflow:hidden}.ww-pc .cv img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.ww-pc.pc-poster .ph{width:min(72px,100%);aspect-ratio:1;border-radius:50%}
+.ww-pc.pc-ticket{position:relative;padding:16px 14px;border:1px solid var(--pri);border-radius:12px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--pri) 6%,transparent) 0 8px,transparent 8px 16px)}
+.ww-pc.pc-ticket::before,.ww-pc.pc-ticket::after{content:"";position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--bg);border:1px solid var(--pri)}
+.ww-pc.pc-ticket::before{left:-10px;clip-path:inset(0 0 0 50%)}.ww-pc.pc-ticket::after{right:-10px;clip-path:inset(0 50% 0 0)}
+.ww-pc.pc-ticket .rl{border-top-style:dashed;border-top-color:var(--pri)}
 `;
 function css(){ if ($('#ll-widgets-css')) return; const s = document.createElement('style'); s.id = 'll-widgets-css'; s.textContent = CSS; document.head.prepend(s); }
 
@@ -291,7 +333,22 @@ export function render(w, el, ctx){
       (w.notis || []).filter(n => n.title || n.t).map(n => '<div class="ww-noti"><div class="a"><span>' + esc(n.app || 'MESSAGE') + '</span><span>' + esc(n.ago || '지금') + '</span></div><b>' + esc(n.title) + '</b>' + br(n.t) + '</div>').join('');
     every(el, 15000, () => { const d = new Date(); $('.pt', el).textContent = w.time || (d.getHours() + ':' + pad(d.getMinutes())); $('.pd', el).textContent = w.date || ((d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WD[d.getDay()] + '요일'); });
   } else if (t === 'tl'){
-    el.innerHTML = L + '<ul class="ww-tl">' + (w.items || []).filter(x => x.title || x.when).map(x => '<li><span class="w">' + esc(x.when) + '</span><b>' + esc(x.title) + '</b>' + (x.t ? '<p>' + esc(x.t) + '</p>' : '') + '</li>').join('') + '</ul>';
+    let items = (w.items || []).filter(x => x.title || x.when); if (w.rev) items = items.slice().reverse();
+    const st = ['card', 'zig', 'h'].includes(w.style) ? w.style : 'line';
+    el.innerHTML = L + '<ul class="ww-tl tl-' + st + '">' + items.map(x => '<li' + (x.hl ? ' class="hl"' : '') + '>' + (x.img ? '<img class="ww-ph" src="' + esc(x.img) + '" alt="" loading="lazy">' : '') + '<div><span class="w">' + esc(x.when) + '</span><b>' + esc(x.title) + '</b>' + (x.t ? '<p>' + esc(x.t) + '</p>' : '') + '</div></li>').join('') + '</ul>';
+  } else if (t === 'pcard'){
+    const st = ['poster', 'ticket'].includes(w.style) ? w.style : 'split';
+    const tags = String(w.tags || '').split(',').map(x => x.trim()).filter(Boolean);
+    let dd = '';
+    if (w.since){ const n = Math.floor((new Date(new Date().toDateString()) - new Date(w.since + 'T00:00:00')) / 864e5) + 1; if (n > 0) dd = 'D+' + n; }
+    const who = q => { q = q || {}; const info = String(q.info || '').split('\n').map(x => x.trim()).filter(Boolean);
+      return '<div class="pp">' + '<div class="ph">' + (q.img ? '<img class="ww-ph" src="' + esc(q.img) + '" alt="">' : '') + '</div><b>' + esc(q.name) + '</b>' + (q.en ? '<em>' + esc(q.en) + '</em>' : '') +
+        (info.length ? '<ul>' + info.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') + (q.line ? '<q>' + esc(q.line) + '</q>' : '') + '</div>'; };
+    el.innerHTML = L + '<div class="ww-pc pc-' + st + '">' + (st === 'poster' && w.cover ? '<div class="cv"><img class="ww-ph" src="' + esc(w.cover) + '" alt=""></div>' : '') +
+      (w.title || w.en ? '<div class="hd"><span class="k">PAIR</span>' + (w.title ? '<h3>' + esc(w.title) + '</h3>' : '') + (w.en ? '<em>' + esc(w.en) + '</em>' : '') + '</div>' : '') +
+      '<div class="duo">' + who(w.a) + '<div class="mid"><i>♥</i>' + (dd ? '<b>' + dd + '</b>' : '') + '</div>' + who(w.b) + '</div>' +
+      (w.rel || w.since ? '<div class="rl">' + (w.rel ? '<span>' + esc(w.rel) + '</span>' : '') + (w.since ? '<small>SINCE ' + esc(w.since.replace(/-/g, '.')) + (dd ? ' · ' + dd : '') + '</small>' : '') + '</div>' : '') +
+      (tags.length ? '<div class="ww-tags">' + tags.map(x => '<i>#' + esc(x) + '</i>').join('') + '</div>' : '') + '</div>';
   } else if (t === 'todo'){
     const items = (w.items || []).map((x, i) => ({ ...x, i })).filter(x => x.t && !(w.hideDone && x.done && !ctx.isOwner));
     el.innerHTML = L + '<ul class="ww-todo' + (ctx.isOwner ? ' mine' : '') + '">' + items.map(x => '<li data-ti="' + x.i + '"' + (x.done ? ' class="on"' : '') + '><i class="cb">' + (x.done ? '✓' : '') + '</i><span>' + esc(x.t) + '</span></li>').join('') + '</ul>';

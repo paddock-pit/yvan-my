@@ -1,4 +1,4 @@
-import { PRESET_LIST } from './theme.js?v=1218f';
+import { PRESET_LIST } from './theme.js?v=1218i';
 // Love Lap 꾸미기 더하기 — 헤더 · 입장 화면 · 파비콘 · 스티커 · 픽셀펫
 // app.js 가 불러 써요. 데이터는 모드(A/B)마다 M 안에, 입장 화면 공통 설정은 홈(D)에 있어요.
 

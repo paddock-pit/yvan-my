@@ -3,11 +3,12 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, addDoc, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
-import * as X from './extras.js?v=1218h';
-import * as TH from './theme.js?v=1218h';
-import * as W from './widgets.js?v=1218h';
-import * as K from './cats.js?v=1218h';
-import * as T from './tpl.js?v=1218h';
+import * as X from './extras.js?v=1218i';
+import * as TH from './theme.js?v=1218i';
+import * as W from './widgets.js?v=1218i';
+import * as K from './cats.js?v=1218i';
+import * as T from './tpl.js?v=1218i';
+import * as S from './series.js?v=1218i';
 
 const C = window.LL_CONFIG;
 const app = initializeApp(C.firebase);
@@ -220,6 +221,7 @@ function widget(w, i){
   // data-wi는 러브로그 CSS가 위치를 정할 때 쓰는 번호라, 지우거나 옮겨도 바뀌지 않게 따로 저장해요
   const el = document.createElement('div'); el.dataset.wi = w.wi ?? i; el.dataset.ix = i;
   if (W.renders(w.t)) return W.render(w, el, wctx());
+  if (w.t === 'series'){ el.className = 'side ww wt-series'; el.innerHTML = S.widget(D, w, isOwner); return el; }
   if (w.t === 'html'){
     const p = prepWidget(w);
     el.className = 'side sw-html w-bare w-html' + (w.flush ? ' w-flush' : '') + (w.edge ? ' w-edge' : '') + (w.top ? ' w-top' : '') + (w.bottom ? ' w-bottom' : '');
@@ -433,6 +435,7 @@ function renderBoard(title, list, cat){
     (isOwner ? '<button type="button" class="own-btn bd-write" data-write="' + esc(cat || D.cats[0]) + '">＋ 글쓰기</button>' : '') +
     (() => { const b = K.boardList(D, cat, shown, cardHtml); return b.desc + (shown.length ? b.html : '<p class="empty">아직 글이 없어요.</p>'); })() +
     (pages > 1 ? '<nav class="ll-pager pg-' + esc(Lk.pageSt || 'box') + '">' + Array.from({ length: pages }, (_, i) => '<button type="button" data-bpg="' + i + '"' + (i === boardPage ? ' class="on"' : '') + '>' + (Lk.pageSt === 'dot' ? '' : i + 1) + '</button>').join('') + '</nav>' : '');
+  S.chips(D, $('#board main'), isOwner);
   $('#board main').querySelectorAll('[data-bpg]').forEach(b => b.onclick = () => { boardPage = +b.dataset.bpg; renderBoard(title, list, cat); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 }
 function galItem(x){
@@ -472,13 +475,15 @@ async function route(){
     if (!hidden && p.locked) body = await lockedBody(p.id);
     $('#view-post').innerHTML = '<a class="pv-back" href="#/c/' + encodeURIComponent(p.cat) + '">‹ BACK</a><div class="side"><div class="pv-meta"><span class="pc-cat">' + esc(p.cat) + '</span><span>' + esc(p.date) + '</span>' +
       (isOwner ? '<span class="pv-own"><button type="button" class="own-btn" data-edit="' + esc(p.id) + '">✎ 수정</button><button type="button" class="own-btn" data-del="' + esc(p.id) + '">삭제</button></span>' : '') +
-      '</div><h1 class="pv-title">' + esc(p.title) + '</h1>' + (p.sub ? '<p class="pv-sub">' + esc(p.sub) + '</p>' : '') +
-      (hidden ? '<p class="pv-lock">🔒 주인만 볼 수 있는 글이에요.</p>' : (p.htmlDoc != null ? docFrame(p) : '<div class="pv-body">' + body + '</div>') + filesHtml(p)) + '</div>';
+      '</div>' + S.nav(D, p, isOwner, 'top') + '<h1 class="pv-title">' + esc(p.title) + '</h1>' + (p.sub ? '<p class="pv-sub">' + esc(p.sub) + '</p>' : '') +
+      (hidden ? '<p class="pv-lock">🔒 주인만 볼 수 있는 글이에요.</p>' : (p.htmlDoc != null ? docFrame(p) : '<div class="pv-body">' + body + '</div>') + filesHtml(p)) + S.nav(D, p, isOwner, 'end') + '</div>';
+    S.bindNav($('#view-post'));
     $('#view-post').querySelectorAll('[data-dl]').forEach(b => b.onclick = () => downloadAttach((p.files || [])[+b.dataset.dl]));
     if ((D.modes[mode].look || {}).talk) $('#view-post').querySelectorAll('.pv-body p').forEach(el => { el.innerHTML = el.innerHTML.replace(/^(\s*)([^:<\n]{1,14}?)(\s*[:：])/, '$1<b class="tk">$2</b>$3'); });
     return;
   }
   if (h.startsWith('c/')){ const c = h.slice(2), fam = K.familyOf(D, c); setOn(c); show('board'); renderBoard(c, D.posts.filter(p => fam.includes(p.cat)), c); return; }
+  if (h.startsWith('s/')){ setOn(''); show('board'); $('#board main').innerHTML = S.page(D, h.slice(2), isOwner); return; }
   if (h === 'all'){ setOn('recent'); show('board'); renderBoard((D.tabs && D.tabs.allName) || 'ALL LAPS', D.posts); return; }
   if (h === 'gal'){
     setOn('__gal'); show('board');
@@ -567,7 +572,7 @@ function openEditor(p, cat, startTab, preset){
       '<div class="wr-metarow"><span class="wr-meta" id="ed-meta"></span>' +
         '<div class="wr-pubw"><button type="button" class="wr-pub" id="ed-pubbtn">⇅ 발행 설정 ▾</button>' +
         '<div class="wr-pop" id="ed-pop" hidden>' +
-          '<label class="wr-pf">게시판<select id="ed-cat">' + D.cats.map(c => '<option' + (c === p.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></label>' +
+          '<label class="wr-pf">게시판<select id="ed-cat">' + D.cats.map(c => '<option' + (c === p.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></label>' + S.editorField(p, D) +
           '<label class="wr-tg"><input type="checkbox" id="ed-pin"' + (p.pinned ? ' checked' : '') + '><span>맨 위 고정</span></label>' +
           '<label class="wr-tg"><input type="checkbox" id="ed-feat"' + (p.feat ? ' checked' : '') + '><span>대표글</span></label>' +
           '<label class="wr-tg"><input type="checkbox" id="ed-lock"' + (p.locked ? ' checked' : '') + '><span>비밀글 · 제목만 보여요</span></label>' +
@@ -673,7 +678,7 @@ function openEditor(p, cat, startTab, preset){
     const locked = $('#ed-lock', m).checked, priv = $('#ed-priv', m).checked;
     const id = isNew ? newId() : p.id;
     const data = { title, sub: $('#ed-sub', m).value.trim(), cat: $('#ed-cat', m).value, date: isNew ? today() : p.date, at: isNew ? Date.now() : (p.at || Date.now()),
-      pinned: $('#ed-pin', m).checked, feat: $('#ed-feat', m).checked, priv, locked, pubAt: $('#ed-at', m).value ? new Date($('#ed-at', m).value).getTime() : null, excerpt: locked || priv ? '' : text.slice(0, 120), body: locked ? '' : html, files, htmlDoc: isDoc ? docTa.value : null, tplBy: isDoc ? (p.tplBy || '') : '' };
+      pinned: $('#ed-pin', m).checked, feat: $('#ed-feat', m).checked, priv, locked, pubAt: $('#ed-at', m).value ? new Date($('#ed-at', m).value).getTime() : null, excerpt: locked || priv ? '' : text.slice(0, 120), body: locked ? '' : html, files, htmlDoc: isDoc ? docTa.value : null, tplBy: isDoc ? (p.tplBy || '') : '', ...S.readEditor(m) };
     if (isDoc && docTa.value.length > 900000){ toast('HTML이 너무 커요 (900KB까지) — 사진은 주소로 넣어 주세요'); return; }
     $('.ll-save', m).disabled = true; $('#ed-state', m).textContent = '● 저장하는 중…';
     await setDoc(doc(db, 'homes', HANDLE, 'posts', id), data);
